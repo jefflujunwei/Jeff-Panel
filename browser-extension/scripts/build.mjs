@@ -83,4 +83,4 @@ if (existsSync(publicDir)) {
   cpSync(publicDir, distDir, { recursive: true })
 }
 
-console.log('[AnGe-Panel Extension] Build complete:', distDir)
+console.log('[Jeff-Board Extension] Build complete:', distDir)

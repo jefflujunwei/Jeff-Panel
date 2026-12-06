@@ -94,7 +94,7 @@ function readLocalPanelRadius(): LocalRadiusSnapshot {
 }
 
 function isCandidateAnGePanelPage(): boolean {
-  if (document.querySelector('meta[name="ange-panel-app"]'))
+  if (document.querySelector('meta[name="jeff-board-app"], meta[name="ange-panel-app"]'))
     return true
   if (document.getElementById('app') && readLegacyLocalAuth() !== null)
     return true

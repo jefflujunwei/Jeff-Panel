@@ -211,14 +211,15 @@ func runMaintenanceCommand(opts RuntimeOptions) {
 }
 
 func Logo() {
-	fmt.Println("     ____            ___                __")
-	fmt.Println("    / __/_ _____    / _ \\___ ____  ___ / /")
-	fmt.Println("   _\\ \\/ // / _ \\  / ___/ _ `/ _ \\/ -_) / ")
-	fmt.Println("  /___/\\_,_/_//_/ /_/   \\_,_/_//_/\\__/_/  ")
+	fmt.Println("       __     ______      ____                      __")
+	fmt.Println("      / /__  / __/ /_    / __ )____  ____ _________/ /")
+	fmt.Println(" __  / / _ \\/ /_/ __/   / __  / __ \\/ __ `/ ___/ __  / ")
+	fmt.Println("/ /_/ /  __/ __/ /_    / /_/ / /_/ / /_/ / /  / /_/ /  ")
+	fmt.Println("\\____/\\___/_/  \\__/   /_____/\\____/\\__,_/_/   \\__,_/   ")
 	fmt.Println("")
 
 	versionInfo := cmn.GetSysVersionInfo()
 	fmt.Println("Version:", versionInfo.Version)
-	fmt.Println("Welcome to the AnGe-Panel.")
-	fmt.Println("Project address:", "https://github.com/liandu2024/AnGe-Panel")
+	fmt.Println("Welcome to 爱茉莉 (Jasmine / Jeff-Board).")
+	fmt.Println("Project address:", "https://github.com/"+global.AppRepo)
 }

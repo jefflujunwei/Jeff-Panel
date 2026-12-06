@@ -230,7 +230,8 @@ export async function probeOpenTabsForPanel(): Promise<PanelSession | null> {
         let s = 0
         if (lastOrigin && tab.url?.startsWith(lastOrigin))
           s += 10
-        if ((tab.title || '').toLowerCase().includes('ange-panel'))
+        const titleLower = (tab.title || '').toLowerCase()
+        if (titleLower.includes('爱茉莉') || titleLower.includes('愛茉莉') || titleLower.includes('jasmine') || titleLower.includes('jeff-board') || titleLower.includes('ange-panel'))
           s += 5
         if (tab.active)
           s += 1

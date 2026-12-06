@@ -6,6 +6,8 @@ import { getLoginConfig, login } from '@/api'
 import { useAppStore, useAuthStore, usePanelState } from '@/store'
 import { router } from '@/router'
 import i18n, { t } from '@/locales'
+import { BrandLogo } from '@/components/common'
+import { BRAND } from '@/config/brand'
 import { languageOptions } from '@/utils/defaultData'
 import { isImeComposing, resetMobileViewportScale, toSafeCssUrl } from '@/utils/cmn'
 import { isApiErrorNotified } from '@/utils/request/apiMessage'
@@ -85,11 +87,11 @@ const loginInputThemeOverrides = computed<NonNullable<InputProps['themeOverrides
       colorFocus: '#0d0f14',
       textColor: '#f4f4f5',
       placeholderColor: '#636977',
-      caretColor: '#14b8a6',
+      caretColor: '#34d399',
       border: '1px solid rgba(255, 255, 255, 0.085)',
       borderHover: '1px solid rgba(255, 255, 255, 0.17)',
-      borderFocus: '1px solid rgba(20, 184, 166, 0.72)',
-      boxShadowFocus: 'inset 0 1px 2px rgba(0, 0, 0, 0.42), 0 0 0 3px rgba(15, 118, 110, 0.24)',
+      borderFocus: '1px solid rgba(52, 211, 153, 0.72)',
+      boxShadowFocus: 'inset 0 1px 2px rgba(0, 0, 0, 0.42), 0 0 0 3px rgba(14, 139, 103, 0.24)',
       colorFocusError: '#282018',
       borderError: '1.5px solid #fb923c',
       borderHoverError: '1.5px solid #fb923c',
@@ -108,11 +110,11 @@ const loginInputThemeOverrides = computed<NonNullable<InputProps['themeOverrides
     colorFocus: '#ffffff',
     textColor: '#18181b',
     placeholderColor: '#94a3b8',
-    caretColor: '#0f766e',
+    caretColor: '#0e8b67',
     border: '1px solid #d8dee6',
     borderHover: '1px solid #bfc8d4',
-    borderFocus: '1px solid #0f766e',
-    boxShadowFocus: '0 0 0 3px rgba(15, 118, 110, 0.14)',
+    borderFocus: '1px solid #0e8b67',
+    boxShadowFocus: '0 0 0 3px rgba(14, 139, 103, 0.14)',
     colorFocusError: '#fff8f1',
     borderError: '1.5px solid #ea6a15',
     borderHoverError: '1.5px solid #ea6a15',
@@ -232,7 +234,7 @@ function handleSelectLanguage(key: string | number) {
 watch(
   () => i18n.global.locale,
   () => {
-    const appName = t('common.appName') || 'AnGe-Panel'
+    const appName = t('common.appName') || BRAND.defaultTitle
     document.title = `${t('login.loginButton')} - ${appName}`
   },
   { immediate: true },
@@ -422,23 +424,7 @@ onMounted(() => {
 
       <div class="sp-login-brand">
         <div class="sp-login-mark" aria-hidden="true">
-          <svg viewBox="0 0 512 512" width="46" height="46" fill="none" class="sp-login-logo-img">
-            <defs>
-              <linearGradient id="ange-login-teal" x1="256.35" y1="60" x2="463.55" y2="452" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" :stop-color="isDark ? '#2DD4BF' : '#14B8A6'" />
-                <stop offset="52%" stop-color="#0F766E" />
-                <stop offset="100%" stop-color="#115E59" />
-              </linearGradient>
-            </defs>
-            <path
-              d="M188.03 80.16C193.35 67.84 205.39 60 218.83 60H254.11C264.75 60 272.03 70.64 268.11 80.44L135.67 430.72C130.77 443.6 118.45 452 104.59 452H70.99C51.39 452 38.37 431.56 46.63 413.64L188.03 80.16Z"
-              :fill="isDark ? '#F1F5F9' : '#18181B'"
-            />
-            <path
-              d="M286.59 71.76C290.09 64.62 297.37 60 305.35 60H316.27C329.71 60 341.89 67.84 347.21 80.16L466.07 412.52C473.63 431 460.19 452 440.17 452H217.15C198.59 452 183.55 436.96 183.55 418.4V396C183.55 377.44 198.59 362.4 217.15 362.4H344.27L261.39 156.88C258.59 150.02 258.87 142.18 261.95 135.46L286.59 71.76Z"
-              fill="url(#ange-login-teal)"
-            />
-          </svg>
+          <BrandLogo :size="48" :aria-label="$t('common.appName')" class="sp-login-logo-img" />
         </div>
         <h1 class="sp-login-title">
           {{ $t('common.appName') }}
@@ -602,11 +588,11 @@ onMounted(() => {
       <footer class="sp-login-footer">
         <span>Powered by</span>
         <a
-          href="https://github.com/liandu2024/AnGe-Panel"
+          :href="BRAND.repoUrl"
           target="_blank"
           rel="noopener noreferrer"
           class="sp-login-link"
-        >AnGe-Panel</a>
+        >{{ $t('common.appName') }} · {{ BRAND.repoName }}</a>
       </footer>
     </main>
   </div>
@@ -625,8 +611,8 @@ onMounted(() => {
   --sp-login-autofill-bg: #ffffff;
   --sp-login-input-border: #d8dee6;
   --sp-login-input-border-hover: #bfc8d4;
-  --sp-login-input-border-focus: #0f766e;
-  --sp-login-input-ring: 0 0 0 3px rgba(15, 118, 110, 0.14);
+  --sp-login-input-border-focus: #0e8b67;
+  --sp-login-input-ring: 0 0 0 3px rgba(14, 139, 103, 0.14);
   --sp-login-input-error-bg: #fff8f1;
   --sp-login-input-error-ring: 0 0 0 3px rgba(234, 106, 21, 0.20);
   --sp-login-input-text: #18181b;
@@ -635,7 +621,7 @@ onMounted(() => {
   --sp-login-pill-bg: rgba(15, 23, 42, 0.035);
   --sp-login-pill-bg-hover: rgba(15, 23, 42, 0.065);
   --sp-login-pill-border: rgba(15, 23, 42, 0.09);
-  --sp-login-pill-border-hover: rgba(15, 118, 110, 0.36);
+  --sp-login-pill-border-hover: rgba(14, 139, 103, 0.36);
   --sp-login-pill-text: #52525b;
   --sp-login-pill-text-hover: #18181b;
   --sp-login-footer: #71717a;
@@ -673,8 +659,8 @@ onMounted(() => {
   --sp-login-autofill-bg: #10141b;
   --sp-login-input-border: rgba(255, 255, 255, 0.08);
   --sp-login-input-border-hover: rgba(255, 255, 255, 0.15);
-  --sp-login-input-border-focus: rgba(20, 184, 166, 0.68);
-  --sp-login-input-ring: inset 0 1px 2px rgba(0, 0, 0, 0.42), 0 0 0 3px rgba(15, 118, 110, 0.22);
+  --sp-login-input-border-focus: rgba(52, 211, 153, 0.68);
+  --sp-login-input-ring: inset 0 1px 2px rgba(0, 0, 0, 0.42), 0 0 0 3px rgba(14, 139, 103, 0.22);
   --sp-login-input-error-bg: #282018;
   --sp-login-input-error-ring: inset 0 1px 2px rgba(0, 0, 0, 0.42), 0 0 0 3px rgba(251, 146, 60, 0.26);
   --sp-login-input-text: #f4f4f5;
@@ -852,9 +838,9 @@ onMounted(() => {
   height: 44px;
   padding: 0 16px;
   border-radius: var(--sp-login-control-radius);
-  border: 1px solid rgba(15, 118, 110, 0.24);
-  background-color: rgba(15, 118, 110, 0.08);
-  color: #0f766e;
+  border: 1px solid rgba(14, 139, 103, 0.24);
+  background-color: rgba(14, 139, 103, 0.08);
+  color: #0e8b67;
   font-size: 14px;
   font-weight: 600;
   letter-spacing: 0.01em;
@@ -871,8 +857,8 @@ onMounted(() => {
 }
 
 .sp-login-public-btn:hover {
-  background-color: rgba(15, 118, 110, 0.14);
-  border-color: rgba(15, 118, 110, 0.42);
+  background-color: rgba(14, 139, 103, 0.14);
+  border-color: rgba(14, 139, 103, 0.42);
 }
 
 .sp-login-public-btn:active {
@@ -885,14 +871,14 @@ onMounted(() => {
 }
 
 .sp-login-page.is-dark .sp-login-public-btn {
-  border-color: rgba(20, 184, 166, 0.28);
-  background-color: rgba(20, 184, 166, 0.11);
-  color: #2dd4bf;
+  border-color: rgba(52, 211, 153, 0.28);
+  background-color: rgba(52, 211, 153, 0.11);
+  color: #34d399;
 }
 
 .sp-login-page.is-dark .sp-login-public-btn:hover {
-  border-color: rgba(20, 184, 166, 0.48);
-  background-color: rgba(20, 184, 166, 0.18);
+  border-color: rgba(52, 211, 153, 0.48);
+  background-color: rgba(52, 211, 153, 0.18);
 }
 
 .sp-login-public-icon {

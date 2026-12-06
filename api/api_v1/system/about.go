@@ -23,8 +23,9 @@ var macProductVersionRe = regexp.MustCompile(`(?s)<key>ProductVersion</key>\s*<s
 //   - "linux": 其他原生 Linux 发行版
 //   - 其他平台回退 runtime.GOOS（如 "darwin" / "windows"）
 func detectRuntimeEnv() string {
+	envOverride, _ := global.LookupEnvFirst("JEFFBOARD_RUNTIME_ENV", "ANGE_RUNTIME_ENV")
 	return detectRuntimeEnvWith(
-		os.Getenv("ANGE_RUNTIME_ENV"),
+		envOverride,
 		global.ISDOCKER,
 		runtime.GOOS,
 		func(path string) bool {
@@ -91,8 +92,9 @@ func parseKVRelease(content string) map[string]string {
 }
 
 func detectOSRelease(runtimeEnv string) string {
+	envOverride, _ := global.LookupEnvFirst("JEFFBOARD_OS_RELEASE", "ANGE_OS_RELEASE")
 	return detectOSReleaseWith(
-		os.Getenv("ANGE_OS_RELEASE"),
+		envOverride,
 		runtimeEnv,
 		runtime.GOOS,
 		func(p string) string {
@@ -186,7 +188,7 @@ func (a *About) Get(c *gin.Context) {
 	version := cmn.GetSysVersionInfo()
 	env := detectRuntimeEnv()
 	apiReturn.SuccessData(c, gin.H{
-		"appName":       "AnGe-Panel",
+		"appName":       global.AppDisplayName,
 		"versionName":   strings.TrimSpace(version.Version),
 		"versionCode":   version.Version_code,
 		"runtimeEnv":    env,

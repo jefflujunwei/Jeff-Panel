@@ -1,9 +1,13 @@
 services:
-  ange-panel:
-    image: ghcr.io/liandu2024/ange-panel:v2.25
-    container_name: ange-panel
+  jeff-board:
+    image: ghcr.io/jefflujunwei/jeff-panel:latest
+    # 如需在 VPS 本地从源码构建，取消下方注释：
+    # build: .
+    container_name: jeff-board
+    restart: unless-stopped
+    ports:
+      - "${JEFFBOARD_PORT:-3005}:3005"
+    environment:
+      - TZ=Asia/Shanghai
     volumes:
       - ./data:/data
-    ports:
-      - "3005:3005"
-    restart: unless-stopped

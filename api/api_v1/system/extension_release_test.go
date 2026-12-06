@@ -13,35 +13,35 @@ func TestPickLatestExtensionRelease_PrefersNewestExtTagOverOlderPanelTag(t *test
 	releases := []githubReleasePayload{
 		{
 			TagName: "v2.31",
-			HTMLURL: "https://github.com/liandu2024/AnGe-Panel/releases/tag/v2.31",
+			HTMLURL: "https://github.com/jefflujunwei/Jeff-Panel/releases/tag/v2.31",
 			Assets: []githubReleaseAsset{
 				{
-					Name:               "ange-panel_2.31_linux_amd64.tar.gz",
+					Name:               "jeff-board_2.31_linux_amd64.tar.gz",
 					Size:               12000000,
-					BrowserDownloadURL: "https://github.com/liandu2024/AnGe-Panel/releases/download/v2.31/ange-panel_2.31_linux_amd64.tar.gz",
+					BrowserDownloadURL: "https://github.com/jefflujunwei/Jeff-Panel/releases/download/v2.31/jeff-board_2.31_linux_amd64.tar.gz",
 				},
 			},
 		},
 		{
 			TagName:     "ext-v1.0.2",
-			HTMLURL:     "https://github.com/liandu2024/AnGe-Panel/releases/tag/ext-v1.0.2",
+			HTMLURL:     "https://github.com/jefflujunwei/Jeff-Panel/releases/tag/ext-v1.0.2",
 			PublishedAt: "2026-12-07T08:00:00Z",
 			Assets: []githubReleaseAsset{
 				{
-					Name:               "ange-panel-extension.zip",
+					Name:               "jeff-board-extension.zip",
 					Size:               84200,
-					BrowserDownloadURL: "https://github.com/liandu2024/AnGe-Panel/releases/download/ext-v1.0.2/ange-panel-extension.zip",
+					BrowserDownloadURL: "https://github.com/jefflujunwei/Jeff-Panel/releases/download/ext-v1.0.2/jeff-board-extension.zip",
 				},
 			},
 		},
 		{
 			TagName: "v2.30",
-			HTMLURL: "https://github.com/liandu2024/AnGe-Panel/releases/tag/v2.30",
+			HTMLURL: "https://github.com/jefflujunwei/Jeff-Panel/releases/tag/v2.30",
 			Assets: []githubReleaseAsset{
 				{
-					Name:               "ange-panel-extension.zip",
+					Name:               "jeff-board-extension.zip",
 					Size:               83111,
-					BrowserDownloadURL: "https://github.com/liandu2024/AnGe-Panel/releases/download/v2.30/ange-panel-extension.zip",
+					BrowserDownloadURL: "https://github.com/jefflujunwei/Jeff-Panel/releases/download/v2.30/jeff-board-extension.zip",
 				},
 			},
 		},
@@ -54,7 +54,7 @@ func TestPickLatestExtensionRelease_PrefersNewestExtTagOverOlderPanelTag(t *test
 	if info.TagName != "ext-v1.0.2" || info.Version != "1.0.2" {
 		t.Fatalf("expected tag=ext-v1.0.2 version=1.0.2, got tag=%q version=%q", info.TagName, info.Version)
 	}
-	if info.DownloadUrl != "https://github.com/liandu2024/AnGe-Panel/releases/download/ext-v1.0.2/ange-panel-extension.zip" {
+	if info.DownloadUrl != "https://github.com/jefflujunwei/Jeff-Panel/releases/download/ext-v1.0.2/jeff-board-extension.zip" {
 		t.Fatalf("unexpected download url: %q", info.DownloadUrl)
 	}
 	if info.AssetSize != 84200 || info.Source != "github_api" {
@@ -69,8 +69,8 @@ func TestPickLatestExtensionRelease_SkipsDraftAndUntrustedHosts(t *testing.T) {
 			Draft:   true,
 			Assets: []githubReleaseAsset{
 				{
-					Name:               "ange-panel-extension.zip",
-					BrowserDownloadURL: "https://github.com/liandu2024/AnGe-Panel/releases/download/ext-v9.9.9/ange-panel-extension.zip",
+					Name:               "jeff-board-extension.zip",
+					BrowserDownloadURL: "https://github.com/jefflujunwei/Jeff-Panel/releases/download/ext-v9.9.9/jeff-board-extension.zip",
 				},
 			},
 		},
@@ -78,19 +78,19 @@ func TestPickLatestExtensionRelease_SkipsDraftAndUntrustedHosts(t *testing.T) {
 			TagName: "ext-v1.0.3",
 			Assets: []githubReleaseAsset{
 				{
-					Name:               "ange-panel-extension.zip",
-					BrowserDownloadURL: "https://evil.example.com/ange-panel-extension.zip",
+					Name:               "jeff-board-extension.zip",
+					BrowserDownloadURL: "https://evil.example.com/jeff-board-extension.zip",
 				},
 			},
 		},
 		{
 			TagName: "v2.30",
-			HTMLURL: "https://github.com/liandu2024/AnGe-Panel/releases/tag/v2.30",
+			HTMLURL: "https://github.com/jefflujunwei/Jeff-Panel/releases/tag/v2.30",
 			Assets: []githubReleaseAsset{
 				{
-					Name:               "ange-panel-extension_2.30.zip",
+					Name:               "jeff-board-extension_2.30.zip",
 					Size:               83111,
-					BrowserDownloadURL: "https://github.com/liandu2024/AnGe-Panel/releases/download/v2.30/ange-panel-extension_2.30.zip",
+					BrowserDownloadURL: "https://github.com/jefflujunwei/Jeff-Panel/releases/download/v2.30/jeff-board-extension_2.30.zip",
 				},
 			},
 		},
@@ -110,12 +110,12 @@ func TestResolveLatestExtensionRelease_HTTPAndFallback(t *testing.T) {
 		_ = json.NewEncoder(w).Encode([]githubReleasePayload{
 			{
 				TagName: "v2.30",
-				HTMLURL: "https://github.com/liandu2024/AnGe-Panel/releases/tag/v2.30",
+				HTMLURL: "https://github.com/jefflujunwei/Jeff-Panel/releases/tag/v2.30",
 				Assets: []githubReleaseAsset{
 					{
-						Name:               "ange-panel-extension.zip",
+						Name:               "jeff-board-extension.zip",
 						Size:               83111,
-						BrowserDownloadURL: "https://github.com/liandu2024/AnGe-Panel/releases/download/v2.30/ange-panel-extension.zip",
+						BrowserDownloadURL: "https://github.com/jefflujunwei/Jeff-Panel/releases/download/v2.30/jeff-board-extension.zip",
 					},
 				},
 			},
@@ -127,7 +127,7 @@ func TestResolveLatestExtensionRelease_HTTPAndFallback(t *testing.T) {
 	if err != nil {
 		t.Fatalf("resolve failed: %v", err)
 	}
-	if info.DownloadUrl != "https://github.com/liandu2024/AnGe-Panel/releases/download/v2.30/ange-panel-extension.zip" {
+	if info.DownloadUrl != "https://github.com/jefflujunwei/Jeff-Panel/releases/download/v2.30/jeff-board-extension.zip" {
 		t.Fatalf("unexpected resolved url: %+v", info)
 	}
 

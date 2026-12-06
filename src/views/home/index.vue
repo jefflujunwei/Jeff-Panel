@@ -2128,7 +2128,7 @@ function startEditBrandTitle() {
     return
   window.getSelection()?.removeAllRanges()
   isEditingBrandTitle.value = true
-  editingBrandTitle.value = panelState.panelConfig.logoText || 'AnGe-Panel'
+  editingBrandTitle.value = panelState.panelConfig.logoText || '爱茉莉'
   brandTitleError.value = ''
   suppressBrandBlurCommit = false
   nextTick(() => {
@@ -2157,7 +2157,7 @@ async function commitEditBrandTitle(fromBlur = false) {
   }
 
   const trimmed = editingBrandTitle.value.trim()
-  const originalTitle = (panelState.panelConfig.logoText || 'AnGe-Panel').trim()
+  const originalTitle = (panelState.panelConfig.logoText || '爱茉莉').trim()
 
   if (!trimmed) {
     if (fromBlur) {
@@ -2188,7 +2188,7 @@ async function commitEditBrandTitle(fromBlur = false) {
     if (!ok) {
       panelState.panelConfig.logoText = prevTitle
       panelState.recordState()
-      setTitle(prevTitle || 'AnGe-Panel')
+      setTitle(prevTitle || '爱茉莉')
       brandTitleError.value = msg || t('common.saveFail')
       ms.error(brandTitleError.value)
       suppressBrandBlurCommit = false
@@ -2203,7 +2203,7 @@ async function commitEditBrandTitle(fromBlur = false) {
   catch {
     panelState.panelConfig.logoText = prevTitle
     panelState.recordState()
-    setTitle(prevTitle || 'AnGe-Panel')
+    setTitle(prevTitle || '爱茉莉')
     ms.error(t('common.networkError'))
     suppressBrandBlurCommit = false
     nextTick(() => brandTitleInputRef.value?.focus())
@@ -2704,11 +2704,11 @@ onUnmounted(() => {
                 @mousedown="handleBrandTitleMouseDown"
                 @dblclick.stop.prevent="startEditBrandTitle"
               >
-                {{ panelState.panelConfig.logoText || 'AnGe-Panel' }}
+                {{ panelState.panelConfig.logoText || '爱茉莉' }}
               </h1>
             </template>
             <h1 v-else class="sr-only">
-              {{ panelState.panelConfig.logoText || 'AnGe-Panel' }}
+              {{ panelState.panelConfig.logoText || '爱茉莉' }}
             </h1>
             <span
               v-if="showTopTitle && showTopClock"
@@ -2726,7 +2726,7 @@ onUnmounted(() => {
           </div>
         </header>
         <h1 v-else class="sr-only">
-          {{ panelState.panelConfig.logoText || 'AnGe-Panel' }}
+          {{ panelState.panelConfig.logoText || '爱茉莉' }}
         </h1>
 
         <!-- 内容区 -->

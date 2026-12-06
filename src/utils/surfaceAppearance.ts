@@ -5,9 +5,9 @@ export const DEFAULT_CONTROL_BG_OPACITY = 35
 export const DEFAULT_CONTROL_BG_TRANSPARENCY = 100 - DEFAULT_CONTROL_BG_OPACITY
 export const HOVER_OPACITY_BOOST = 20
 
-// 动态悬停双色系统：沉稳主题深松石绿（#0F5E57，边框采用半透明柔化）与极浅暖黄（#FEF3C7）
-export const HOVER_DEEP_TEAL = '#0F5E57'
-export const HOVER_DEEP_TEAL_BORDER = 'rgba(15, 118, 110, 0.56)'
+// 动态悬停双色系统：沉稳光合翠绿（#0B6B50，边框采用半透明柔化）与极浅暖黄（#FEF3C7）
+export const HOVER_DEEP_TEAL = '#0B6B50'
+export const HOVER_DEEP_TEAL_BORDER = 'rgba(14, 139, 103, 0.56)'
 export const HOVER_DEEP_BLUE = HOVER_DEEP_TEAL
 export const HOVER_DEEP_BLUE_BORDER = HOVER_DEEP_TEAL_BORDER
 export const HOVER_SOFT_YELLOW = '#FEF3C7'
@@ -170,10 +170,10 @@ export function computeControlSurfaceCssVars(
   const hoverBorderColor = isDark ? HOVER_SOFT_YELLOW_BORDER : HOVER_DEEP_TEAL_BORDER
   const hoverHalo = isDarkBackground
     ? '0 0 12px rgba(254, 243, 199, 0.18), 0 0 4px rgba(254, 243, 199, 0.12)'
-    : '0 0 14px rgba(15, 118, 110, 0.24), 0 0 4px rgba(15, 118, 110, 0.16)'
+    : '0 0 14px rgba(14, 139, 103, 0.24), 0 0 4px rgba(14, 139, 103, 0.16)'
   const focusHalo = isDarkBackground
     ? '0 0 14px rgba(254, 243, 199, 0.24), 0 0 5px rgba(254, 243, 199, 0.16)'
-    : '0 0 16px rgba(15, 118, 110, 0.32), 0 0 5px rgba(15, 118, 110, 0.20)'
+    : '0 0 16px rgba(14, 139, 103, 0.32), 0 0 5px rgba(14, 139, 103, 0.20)'
 
   const hoverGlow = `inset 0 0 0 1px ${hoverBorderColor}, ${hoverHalo}`
   const focusGlow = `inset 0 0 0 1px ${hoverBorderColor}, ${focusHalo}`
@@ -183,7 +183,7 @@ export function computeControlSurfaceCssVars(
   const hoverTextOnBg = isDarkBackground ? HOVER_SOFT_YELLOW : HOVER_DEEP_TEAL
   const hoverTextGlow = isDarkBackground
     ? '0 0 8px rgba(254, 243, 199, 0.22)'
-    : '0 0 7px rgba(15, 118, 110, 0.20)'
+    : '0 0 7px rgba(14, 139, 103, 0.20)'
   const isTransparentOnWallpaper = !isCleanCanvas && opacity < 35
   const hoverTextOnSurface = isTransparentOnWallpaper
     ? hoverTextOnBg

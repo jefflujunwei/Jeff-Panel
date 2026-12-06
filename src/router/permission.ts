@@ -13,7 +13,7 @@ export function setupPageGuard(router: Router) {
   })
 
   router.afterEach((to) => {
-    const appName = t('common.appName') || 'AnGe-Panel'
+    const appName = t('common.appName') || '爱茉莉'
     switch (to.name) {
       case 'login':
         document.title = `${t('login.loginButton')} - ${appName}`

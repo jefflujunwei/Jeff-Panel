@@ -227,6 +227,7 @@ func BuildEngine() (*gin.Engine, webAssetSource) {
 			"sw.js",
 			"service-worker.js",
 			"extension-bridge.js",
+			"jeff-board-extension.zip",
 			"ange-panel-extension.zip",
 			"favicon.ico",
 			"favicon.svg",
@@ -294,7 +295,7 @@ func InitRouters(addr string) error {
 		webMode = "disk:" + webSrc.diskDir
 	}
 	if global.Logger != nil {
-		global.Logger.Infof("AnGe-Panel is started. Listening on %s (dataDir=%s, web=%s)", addr, global.DataDir, webMode)
+		global.Logger.Infof("Jeff-Board (爱茉莉) is started. Listening on %s (dataDir=%s, web=%s)", addr, global.DataDir, webMode)
 	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
@@ -545,6 +546,9 @@ func staticCacheControl(uploadMountPrefix string) gin.HandlerFunc {
 			c.Header("Expires", "0")
 			c.Header("Clear-Site-Data", `"cache"`)
 		// 浏览器插件离线安装包：每次下载强制校验最新版本并附带下载文件名
+		case p == "/jeff-board-extension.zip":
+			c.Header("Cache-Control", "no-cache, must-revalidate, max-age=0")
+			c.Header("Content-Disposition", `attachment; filename="jeff-board-extension.zip"`)
 		case p == "/ange-panel-extension.zip":
 			c.Header("Cache-Control", "no-cache, must-revalidate, max-age=0")
 			c.Header("Content-Disposition", `attachment; filename="ange-panel-extension.zip"`)

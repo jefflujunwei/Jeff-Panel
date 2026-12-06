@@ -106,14 +106,15 @@ export async function verifyPanelInstance(origin: string): Promise<{ appName: st
     { timeoutMs: 8000 },
   )
   // 兼容新版（带 appName）与历史版本（含 versionName 与 runtimeEnv）
+  const validAppNames = new Set(['爱茉莉', '愛茉莉', 'Jasmine', 'Jeff-Board', 'AnGe-Panel'])
   const looksValid = Boolean(
     data
-    && (data.appName === 'AnGe-Panel' || (typeof data.versionName === 'string' && data.versionName.trim().length > 0)),
+    && ((data.appName && validAppNames.has(data.appName)) || (typeof data.versionName === 'string' && data.versionName.trim().length > 0)),
   )
   if (!looksValid)
-    throw new PanelApiError('business', 'Target host is not a valid AnGe-Panel instance')
+    throw new PanelApiError('business', 'Target host is not a valid Jasmine / Jeff-Board instance')
   return {
-    appName: data.appName || 'AnGe-Panel',
+    appName: data.appName || '爱茉莉',
     versionName: data.versionName || '',
   }
 }

@@ -6,16 +6,16 @@
   --sp-subtle: #E3E7EF;
   --sp-border: #D5DCE6;
   --sp-border-strong: #BCC6D4;
-  --sp-hover-border: rgba(15, 118, 110, 0.56);
-  --sp-hover-ring: rgba(15, 118, 110, 0.20);
+  --sp-hover-border: rgba(14, 139, 103, 0.56);
+  --sp-hover-ring: rgba(14, 139, 103, 0.20);
   --sp-ink: #111827;
   --sp-ink-secondary: #4B5563;
   --sp-ink-muted: #6B7280;
-  --sp-accent: #0F766E;
-  --sp-accent-hover: #115E59;
-  --sp-accent-pressed: #134E4A;
-  --sp-accent-tint: rgba(15, 118, 110, 0.10);
-  --sp-accent-ring: rgba(15, 118, 110, 0.24);
+  --sp-accent: #0E8B67;
+  --sp-accent-hover: #0B7053;
+  --sp-accent-pressed: #085841;
+  --sp-accent-tint: rgba(14, 139, 103, 0.10);
+  --sp-accent-ring: rgba(14, 139, 103, 0.24);
   --sp-emerald: #15803D;
   --sp-amber: #B45309;
   --sp-crimson: #B91C1C;
@@ -36,8 +36,8 @@
   --sp-control-ink-secondary: #4B5563;
   --sp-control-subtle: rgba(15, 23, 42, 0.06);
   --sp-control-rest-shadow: none;
-  --sp-control-hover-glow: inset 0 0 0 1px rgba(15, 118, 110, 0.56), 0 0 14px rgba(15, 118, 110, 0.24), 0 0 4px rgba(15, 118, 110, 0.16);
-  --sp-control-focus-glow: inset 0 0 0 1px rgba(15, 118, 110, 0.56), 0 0 16px rgba(15, 118, 110, 0.32), 0 0 5px rgba(15, 118, 110, 0.20);
+  --sp-control-hover-glow: inset 0 0 0 1px rgba(14, 139, 103, 0.56), 0 0 14px rgba(14, 139, 103, 0.24), 0 0 4px rgba(14, 139, 103, 0.16);
+  --sp-control-focus-glow: inset 0 0 0 1px rgba(14, 139, 103, 0.56), 0 0 16px rgba(14, 139, 103, 0.32), 0 0 5px rgba(14, 139, 103, 0.20);
   --sp-tooltip-bg: rgba(255, 255, 255, 0.86);
   --sp-tooltip-ink: #111827;
   --sp-tooltip-border: #D5DCE6;
@@ -96,16 +96,16 @@
   --sp-subtle: #283140;
   --sp-border: rgba(255, 255, 255, 0.14);
   --sp-border-strong: rgba(255, 255, 255, 0.24);
-  --sp-hover-border: rgba(45, 212, 191, 0.55);
-  --sp-hover-ring: rgba(45, 212, 191, 0.22);
+  --sp-hover-border: rgba(52, 211, 153, 0.55);
+  --sp-hover-ring: rgba(52, 211, 153, 0.22);
   --sp-ink: #F3F6FA;
   --sp-ink-secondary: #A8B3C4;
   --sp-ink-muted: #7B8798;
-  --sp-accent: #2DD4BF;
-  --sp-accent-hover: #5EEAD4;
-  --sp-accent-pressed: #14B8A6;
-  --sp-accent-tint: rgba(45, 212, 191, 0.15);
-  --sp-accent-ring: rgba(45, 212, 191, 0.30);
+  --sp-accent: #34D399;
+  --sp-accent-hover: #64EEB8;
+  --sp-accent-pressed: #1CC086;
+  --sp-accent-tint: rgba(52, 211, 153, 0.15);
+  --sp-accent-ring: rgba(52, 211, 153, 0.30);
   --sp-emerald: #4ADE80;
   --sp-amber: #FBBF24;
   --sp-crimson: #F87171;
@@ -378,20 +378,20 @@ body {
 
 .n-button.n-button--primary-type:not(.n-button--secondary):not(.n-button--tertiary):not(.n-button--quaternary):not(.n-button--ghost):not(.n-button--dashed):not(.n-button--text):not(.n-button--disabled):hover,
 .n-button.n-button--info-type:not(.n-button--secondary):not(.n-button--tertiary):not(.n-button--quaternary):not(.n-button--ghost):not(.n-button--dashed):not(.n-button--text):not(.n-button--disabled):hover {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 4px 14px rgba(15, 118, 110, 0.26);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 4px 14px rgba(14, 139, 103, 0.26);
 }
 
 /* 暗色模式下 primary / info 次级按钮保持通透亮青字色与柔和青雾底 */
 .dark .n-button.n-button--secondary.n-button--primary-type,
 .dark .n-button.n-button--secondary.n-button--info-type {
-  --n-color: rgba(45, 212, 191, 0.14) !important;
-  --n-color-hover: rgba(45, 212, 191, 0.22) !important;
-  --n-color-pressed: rgba(45, 212, 191, 0.28) !important;
-  --n-color-focus: rgba(45, 212, 191, 0.22) !important;
-  --n-text-color: #2dd4bf !important;
-  --n-text-color-hover: #5eead4 !important;
-  --n-text-color-pressed: #2dd4bf !important;
-  --n-text-color-focus: #5eead4 !important;
+  --n-color: rgba(52, 211, 153, 0.14) !important;
+  --n-color-hover: rgba(52, 211, 153, 0.22) !important;
+  --n-color-pressed: rgba(52, 211, 153, 0.28) !important;
+  --n-color-focus: rgba(52, 211, 153, 0.22) !important;
+  --n-text-color: #34d399 !important;
+  --n-text-color-hover: #64eeb8 !important;
+  --n-text-color-pressed: #34d399 !important;
+  --n-text-color-focus: #64eeb8 !important;
 }
 
 /* 暗色模式下实心语义按钮（warning / error / success）同步低眩光沉稳实底 + 柔和瓷白文字 */

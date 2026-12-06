@@ -757,7 +757,7 @@ onMounted(() => {
   line-height: 1.1;
   padding: 3px 9px;
   border-radius: var(--sp-ui-radius-pill);
-  background-color: #0f766e;
+  background-color: #0e8b67;
   color: #f4f4f5;
 }
 

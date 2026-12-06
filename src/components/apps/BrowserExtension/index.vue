@@ -6,6 +6,7 @@ import { getLatestExtensionRelease } from '@/api/system/about'
 import type { ExtensionReleaseInfo } from '@/api/system/about'
 import { useAppStore, useAuthStore, usePanelState } from '@/store'
 import { t } from '@/locales'
+import { BRAND } from '@/config/brand'
 import chromeIcon from '@/assets/browser_svg/chrome.svg'
 import edgeIcon from '@/assets/browser_svg/edge.svg'
 
@@ -18,8 +19,8 @@ type DetectState =
 
 const BRIDGE_CHANNEL = 'ange-panel-extension-bridge'
 const BRIDGE_VERSION = 1
-const GITHUB_RELEASES_URL = 'https://github.com/liandu2024/AnGe-Panel/releases'
-const GITHUB_EXTENSION_DOWNLOAD_URL = 'https://github.com/liandu2024/AnGe-Panel/releases/latest/download/ange-panel-extension.zip'
+const GITHUB_RELEASES_URL = BRAND.releasesUrl
+const LOCAL_EXTENSION_DOWNLOAD_URL = BRAND.extensionLocalDownloadPath
 
 const ms = useMessage()
 const authStore = useAuthStore()
@@ -82,7 +83,7 @@ function formatAssetSize(bytes: number): string {
 }
 
 const latestDownloadUrl = computed(() =>
-  extensionRelease.value?.downloadUrl?.trim() || GITHUB_EXTENSION_DOWNLOAD_URL,
+  extensionRelease.value?.downloadUrl?.trim() || LOCAL_EXTENSION_DOWNLOAD_URL,
 )
 
 const latestReleaseUrl = computed(() =>
@@ -90,7 +91,7 @@ const latestReleaseUrl = computed(() =>
 )
 
 const latestAssetName = computed(() =>
-  extensionRelease.value?.assetName?.trim() || 'ange-panel-extension.zip',
+  extensionRelease.value?.assetName?.trim() || BRAND.extensionAssetName,
 )
 
 const latestReleaseBadge = computed(() => {

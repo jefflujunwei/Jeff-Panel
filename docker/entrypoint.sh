@@ -2,13 +2,13 @@
 set -eu
 
 APP_DIR="/app"
-DATA_DIR="${ANGE_DATA_DIR:-/data}"
+DATA_DIR="${JEFFBOARD_DATA_DIR:-${ANGE_DATA_DIR:-/data}}"
 DEFAULT_CONF_DIR="${APP_DIR}/defaults/conf"
 
 # Create persistent dirs
 mkdir -p "${DATA_DIR}/conf" "${DATA_DIR}/database" "${DATA_DIR}/uploads" "${DATA_DIR}/runtime/temp"
 
-# If this is a fresh volume, initialize config/db from image defaults/seed
+# If this is a fresh volume, initialize config/db/uploads from image defaults/seed
 # 1) conf
 if [ -z "$(ls -A "${DATA_DIR}/conf" 2>/dev/null || true)" ]; then
   if [ -d "${DEFAULT_CONF_DIR}" ]; then

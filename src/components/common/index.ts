@@ -12,6 +12,7 @@ import AppLoader from './AppLoader/index.vue'
 import AppPagination from './AppPagination/index.vue'
 import ItemCard from './ItemCard/index.vue'
 import GlobalTooltip from './GlobalTooltip/index.vue'
+import BrandLogo from './BrandLogo/index.vue'
 
 export {
   Verification,
@@ -28,4 +29,5 @@ export {
   AppPagination,
   ItemCard,
   GlobalTooltip,
+  BrandLogo,
 }

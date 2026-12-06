@@ -30,7 +30,7 @@ import (
 )
 
 const (
-	defaultUpdateRepo       = "liandu2024/AnGe-Panel"
+	defaultUpdateRepo       = global.AppRepo
 	defaultUpdateAPIURL     = "https://api.github.com/repos/" + defaultUpdateRepo + "/releases/latest"
 	defaultUpdateWebLatest  = "https://github.com/" + defaultUpdateRepo + "/releases/latest"
 	defaultUpdateRawBase    = "https://raw.githubusercontent.com/" + defaultUpdateRepo
@@ -109,7 +109,7 @@ func newDefaultUpdateDeps() updateDeps {
 			return runtime.GOARCH
 		},
 		apiURL: func() string {
-			if v := strings.TrimSpace(os.Getenv("ANGE_UPDATE_API_URL")); v != "" {
+			if v, ok := global.LookupEnvFirst("JEFFBOARD_UPDATE_API_URL", "ANGE_UPDATE_API_URL"); ok {
 				return v
 			}
 			return defaultUpdateAPIURL
@@ -329,7 +329,7 @@ func fetchLatestReleaseFallback(ctx context.Context, deps updateDeps, currentVer
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("User-Agent", "AnGe-Panel/"+currentVer)
+	req.Header.Set("User-Agent", "Jeff-Board/"+currentVer)
 	resp, err := noRedirectClient.Do(req)
 	if err != nil {
 		return nil, err
@@ -354,7 +354,7 @@ func fetchLatestReleaseFallback(ctx context.Context, deps updateDeps, currentVer
 	if isAllowedUpdateURL(rawURL, "") {
 		client := deps.httpClient(10*time.Second, "")
 		if noteReq, rErr := http.NewRequestWithContext(ctx, http.MethodGet, rawURL, nil); rErr == nil {
-			noteReq.Header.Set("User-Agent", "AnGe-Panel/"+currentVer)
+			noteReq.Header.Set("User-Agent", "Jeff-Board/"+currentVer)
 			if noteResp, dErr := client.Do(noteReq); dErr == nil {
 				defer noteResp.Body.Close()
 				if noteResp.StatusCode == http.StatusOK {
@@ -369,7 +369,7 @@ func fetchLatestReleaseFallback(ctx context.Context, deps updateDeps, currentVer
 	arch := releaseArchLabel(deps.goArch())
 	var assets []githubReleaseAsset
 	if arch != "" {
-		assetName := fmt.Sprintf("ange-panel_%s_linux_%s.tar.gz", norm, arch)
+		assetName := fmt.Sprintf("jeff-board_%s_linux_%s.tar.gz", norm, arch)
 		assets = append(assets,
 			githubReleaseAsset{
 				Name:               assetName,
@@ -412,7 +412,7 @@ func resolveLatestRelease(ctx context.Context, deps updateDeps) (*resolvedReleas
 		return nil, err
 	}
 	req.Header.Set("Accept", "application/vnd.github+json")
-	req.Header.Set("User-Agent", "AnGe-Panel/"+currentVer)
+	req.Header.Set("User-Agent", "Jeff-Board/"+currentVer)
 
 	resp, err := client.Do(req)
 	if err != nil {
@@ -476,7 +476,7 @@ func resolveLatestRelease(ctx context.Context, deps updateDeps) (*resolvedReleas
 	arch := releaseArchLabel(goarch)
 	wantAsset := ""
 	if arch != "" {
-		wantAsset = fmt.Sprintf("ange-panel_%s_linux_%s.tar.gz", latestVer, arch)
+		wantAsset = fmt.Sprintf("jeff-board_%s_linux_%s.tar.gz", latestVer, arch)
 	}
 
 	var (
@@ -558,7 +558,7 @@ func downloadChecksums(ctx context.Context, client *http.Client, rawURL, extraHo
 	if err != nil {
 		return "", err
 	}
-	req.Header.Set("User-Agent", "AnGe-Panel/"+currentVer)
+	req.Header.Set("User-Agent", "Jeff-Board/"+currentVer)
 	resp, err := client.Do(req)
 	if err != nil {
 		return "", fmt.Errorf("download SHA256SUMS.txt failed: %w", err)
@@ -585,7 +585,7 @@ func downloadArchiveAndVerify(ctx context.Context, client *http.Client, rawURL, 
 	if err != nil {
 		return "", err
 	}
-	req.Header.Set("User-Agent", "AnGe-Panel/"+currentVer)
+	req.Header.Set("User-Agent", "Jeff-Board/"+currentVer)
 	resp, err := client.Do(req)
 	if err != nil {
 		return "", fmt.Errorf("download update package failed: %w", err)
@@ -595,7 +595,7 @@ func downloadArchiveAndVerify(ctx context.Context, client *http.Client, rawURL, 
 		return "", fmt.Errorf("download update package returned HTTP %d", resp.StatusCode)
 	}
 
-	tmpFile, err := os.CreateTemp("", "ange-panel-update-*.tar.gz")
+	tmpFile, err := os.CreateTemp("", "jeff-board-update-*.tar.gz")
 	if err != nil {
 		return "", fmt.Errorf("create temp archive file failed: %w", err)
 	}
@@ -659,14 +659,15 @@ func extractBinaryFromTarGz(archivePath, targetDir string) (string, error) {
 		if strings.HasPrefix(cleanName, "/") || strings.HasPrefix(cleanName, "..") {
 			continue
 		}
-		if path.Base(cleanName) != "ange-panel" {
+		base := path.Base(cleanName)
+		if base != "jeff-board" && base != "ange-panel" {
 			continue
 		}
 		if hdr.Size <= 0 || hdr.Size > maxUpdateBinaryBytes {
 			return "", fmt.Errorf("unexpected binary size in archive: %d", hdr.Size)
 		}
 
-		outFile, createErr := os.CreateTemp(targetDir, ".ange-panel.new-*")
+		outFile, createErr := os.CreateTemp(targetDir, ".jeff-board.new-*")
 		if createErr != nil {
 			return "", fmt.Errorf("create staged binary in %s failed: %w", targetDir, createErr)
 		}
@@ -702,11 +703,11 @@ func extractBinaryFromTarGz(archivePath, targetDir string) (string, error) {
 		return outPath, nil
 	}
 
-	return "", errors.New("binary 'ange-panel' not found in release archive")
+	return "", errors.New("binary 'jeff-board' not found in release archive")
 }
 
 func checkTargetDirWritable(dir string) error {
-	probe, err := os.CreateTemp(dir, ".ange-panel-write-check-*")
+	probe, err := os.CreateTemp(dir, ".jeff-board-write-check-*")
 	if err != nil {
 		return err
 	}
@@ -726,8 +727,9 @@ func verifyExtractedBinary(ctx context.Context, binPath string) error {
 	if err := cmd.Run(); err != nil {
 		return fmt.Errorf("new binary self-check failed: %w (%s)", err, strings.TrimSpace(out.String()))
 	}
-	if !strings.Contains(out.String(), "AnGe-Panel") {
-		return fmt.Errorf("unexpected -version output: %q", strings.TrimSpace(out.String()))
+	outStr := out.String()
+	if !strings.Contains(outStr, "Jeff-Board") && !strings.Contains(outStr, "爱茉莉") && !strings.Contains(outStr, "AnGe-Panel") {
+		return fmt.Errorf("unexpected -version output: %q", strings.TrimSpace(outStr))
 	}
 	return nil
 }

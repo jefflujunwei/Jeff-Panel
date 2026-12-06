@@ -224,8 +224,8 @@ const heroColorSwatches = [
   '#111827',
   '#4B5563',
   'rgba(17, 24, 39, 0.26)',
-  '#0F766E',
-  '#2DD4BF',
+  '#0E8B67',
+  '#34D399',
   '#F59E0B',
   '#EF4444',
 ]
@@ -786,7 +786,7 @@ onBeforeUnmount(() => {
           type="text"
           show-count
           :maxlength="20"
-          placeholder="AnGe-Panel"
+          placeholder="爱茉莉"
         />
       </div>
 

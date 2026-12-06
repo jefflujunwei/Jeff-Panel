@@ -67,24 +67,44 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', handleClickOutsi
         :title="session ? `${session.origin} (${session.username})` : t('brand')"
         @click="session ? toggleBrandMenu() : undefined"
       >
-        <!-- AnGe-Panel 官方矢量 Logo（对齐 public/favicon.svg，暗色左翼同步主站 #F3F6FA） -->
+        <!-- 爱茉莉 (Jasmine / Jeff-Board) 官方矢量 Logo（四叶环抱白茉莉） -->
         <span class="brand-logo" aria-hidden="true">
           <svg viewBox="0 0 512 512" fill="none">
             <defs>
-              <linearGradient id="ange-ext-teal" x1="256.35" y1="60" x2="463.55" y2="452" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#14B8A6" />
-                <stop offset="48%" stop-color="#0F766E" />
-                <stop offset="100%" stop-color="#115E59" />
-              </linearGradient>
+              <clipPath id="jm-ext-nw"><circle cx="178" cy="178" r="98" /></clipPath>
+              <clipPath id="jm-ext-ne"><circle cx="334" cy="178" r="98" /></clipPath>
+              <clipPath id="jm-ext-sw"><circle cx="178" cy="334" r="98" /></clipPath>
+              <clipPath id="jm-ext-se"><circle cx="334" cy="334" r="98" /></clipPath>
             </defs>
-            <path
-              d="M188.03 80.16C193.35 67.84 205.39 60 218.83 60H254.11C264.75 60 272.03 70.64 268.11 80.44L135.67 430.72C130.77 443.6 118.45 452 104.59 452H70.99C51.39 452 38.37 431.56 46.63 413.64L188.03 80.16Z"
-              :fill="effectiveDark ? '#F3F6FA' : '#111827'"
-            />
-            <path
-              d="M286.59 71.76C290.09 64.62 297.37 60 305.35 60H316.27C329.71 60 341.89 67.84 347.21 80.16L466.07 412.52C473.63 431 460.19 452 440.17 452H217.15C198.59 452 183.55 436.96 183.55 418.4V396C183.55 377.44 198.59 362.4 217.15 362.4H344.27L261.39 156.88C258.59 150.02 258.87 142.18 261.95 135.46L286.59 71.76Z"
-              fill="url(#ange-ext-teal)"
-            />
+            <polygon points="256,24 140,140 256,256" fill="#083B2D" />
+            <polygon points="256,24 372,140 256,256" fill="#0E8B67" />
+            <polygon points="488,256 372,140 256,256" fill="#0B7B5C" />
+            <polygon points="488,256 372,372 256,256" fill="#23CA88" />
+            <polygon points="256,488 140,372 256,256" fill="#129E71" />
+            <polygon points="256,488 372,372 256,256" fill="#46E2A5" />
+            <polygon points="24,256 140,140 256,256" fill="#0D5641" />
+            <polygon points="24,256 140,372 256,256" fill="#0E8B67" />
+            <g clip-path="url(#jm-ext-nw)">
+              <circle cx="178" cy="178" r="98" fill="#0A4535" />
+              <polygon points="60,296 296,60 296,296" fill="#0F5A45" />
+            </g>
+            <g clip-path="url(#jm-ext-ne)">
+              <circle cx="334" cy="178" r="98" fill="#1CC086" />
+              <polygon points="216,296 452,60 452,296" fill="#0E8B67" />
+            </g>
+            <g clip-path="url(#jm-ext-sw)">
+              <circle cx="178" cy="334" r="98" fill="#19BE83" />
+              <polygon points="60,452 296,216 296,452" fill="#28D393" />
+            </g>
+            <g clip-path="url(#jm-ext-se)">
+              <circle cx="334" cy="334" r="98" fill="#52E5AC" />
+              <polygon points="216,452 452,216 452,452" fill="#6CF2BE" />
+            </g>
+            <path d="M256 256 C204 218 208 152 256 112 C304 152 308 218 256 256 Z" fill="#FFFFFF" />
+            <path d="M256 256 C294 204 360 208 400 256 C360 304 294 308 256 256 Z" fill="#FFFFFF" />
+            <path d="M256 256 C308 294 304 360 256 400 C208 360 204 294 256 256 Z" fill="#FFFFFF" />
+            <path d="M256 256 C218 308 152 304 112 256 C152 208 218 204 256 256 Z" fill="#FFFFFF" />
+            <circle cx="256" cy="256" r="22" fill="#4CE3A9" />
           </svg>
         </span>
         <span class="brand-title">{{ t('brand') }}</span>

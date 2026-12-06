@@ -50,7 +50,7 @@ const swatchColors = [
   '#FFFFFF',
   '#F4F4F5',
   '#18181B',
-  '#0F766E',
+  '#0E8B67',
   '#15803D',
   '#B45309',
   '#B91C1C',

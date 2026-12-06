@@ -23,29 +23,29 @@
   --sp-subtle: #E3E7EF;
   --sp-border: #D5DCE6;
   --sp-border-strong: #BCC6D4;
-  --sp-hover-border: rgba(15, 118, 110, 0.56);
-  --sp-hover-ring: rgba(15, 118, 110, 0.20);
-  --sp-focus-ring: rgba(15, 118, 110, 0.18);
+  --sp-hover-border: rgba(14, 139, 103, 0.56);
+  --sp-hover-ring: rgba(14, 139, 103, 0.20);
+  --sp-focus-ring: rgba(14, 139, 103, 0.18);
 
   --sp-ink: #111827;
   --sp-ink-secondary: #4B5563;
   --sp-ink-muted: #6B7280;
 
-  --sp-accent: #0F766E;
-  --sp-accent-hover: #115E59;
-  --sp-accent-pressed: #134E4A;
-  --sp-accent-tint: rgba(15, 118, 110, 0.10);
-  --sp-accent-ring: rgba(15, 118, 110, 0.24);
+  --sp-accent: #0E8B67;
+  --sp-accent-hover: #0B7053;
+  --sp-accent-pressed: #085841;
+  --sp-accent-tint: rgba(14, 139, 103, 0.10);
+  --sp-accent-ring: rgba(14, 139, 103, 0.24);
 
   /* 实心主按钮（复用 useTheme.ts Button Primary + global.less 高光阴影） */
-  --sp-btn-primary-bg: #0F766E;
-  --sp-btn-primary-hover: #115E59;
-  --sp-btn-primary-pressed: #134E4A;
-  --sp-btn-primary-border: rgba(15, 118, 110, 0.24);
-  --sp-btn-primary-border-hover: rgba(15, 118, 110, 0.42);
+  --sp-btn-primary-bg: #0E8B67;
+  --sp-btn-primary-hover: #0B7053;
+  --sp-btn-primary-pressed: #085841;
+  --sp-btn-primary-border: rgba(14, 139, 103, 0.24);
+  --sp-btn-primary-border-hover: rgba(14, 139, 103, 0.42);
   --sp-btn-primary-text: #FFFFFF;
   --sp-btn-primary-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  --sp-btn-primary-shadow-hover: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 4px 14px rgba(15, 118, 110, 0.26);
+  --sp-btn-primary-shadow-hover: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 4px 14px rgba(14, 139, 103, 0.26);
 
   /* 语义色（复用 global.less） */
   --sp-emerald: #15803D;
@@ -79,29 +79,29 @@
   --sp-subtle: #283140;
   --sp-border: rgba(255, 255, 255, 0.14);
   --sp-border-strong: rgba(255, 255, 255, 0.24);
-  --sp-hover-border: rgba(45, 212, 191, 0.55);
-  --sp-hover-ring: rgba(45, 212, 191, 0.22);
-  --sp-focus-ring: rgba(45, 212, 191, 0.24);
+  --sp-hover-border: rgba(52, 211, 153, 0.55);
+  --sp-hover-ring: rgba(52, 211, 153, 0.22);
+  --sp-focus-ring: rgba(52, 211, 153, 0.24);
 
   --sp-ink: #F3F6FA;
   --sp-ink-secondary: #A8B3C4;
   --sp-ink-muted: #7B8798;
 
-  --sp-accent: #2DD4BF;
-  --sp-accent-hover: #5EEAD4;
-  --sp-accent-pressed: #14B8A6;
-  --sp-accent-tint: rgba(45, 212, 191, 0.15);
-  --sp-accent-ring: rgba(45, 212, 191, 0.30);
+  --sp-accent: #34D399;
+  --sp-accent-hover: #64EEB8;
+  --sp-accent-pressed: #1CC086;
+  --sp-accent-tint: rgba(52, 211, 153, 0.15);
+  --sp-accent-ring: rgba(52, 211, 153, 0.30);
 
-  /* 暗色实心主按钮（复用 useTheme.ts 暗色低眩光沉稳青底） */
-  --sp-btn-primary-bg: #0F766E;
-  --sp-btn-primary-hover: #138A80;
-  --sp-btn-primary-pressed: #0D645D;
+  /* 暗色实心主按钮（复用 useTheme.ts 暗色低眩光沉稳翠绿底） */
+  --sp-btn-primary-bg: #0E8B67;
+  --sp-btn-primary-hover: #12A379;
+  --sp-btn-primary-pressed: #0B7053;
   --sp-btn-primary-border: rgba(255, 255, 255, 0.08);
-  --sp-btn-primary-border-hover: rgba(45, 212, 191, 0.28);
+  --sp-btn-primary-border-hover: rgba(52, 211, 153, 0.28);
   --sp-btn-primary-text: #F4F4F5;
   --sp-btn-primary-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  --sp-btn-primary-shadow-hover: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 4px 14px rgba(15, 118, 110, 0.30);
+  --sp-btn-primary-shadow-hover: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 4px 14px rgba(14, 139, 103, 0.30);
 
   --sp-emerald: #4ADE80;
   --sp-emerald-bg: rgba(74, 222, 128, 0.14);

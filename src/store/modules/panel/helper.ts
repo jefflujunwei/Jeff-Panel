@@ -4,7 +4,7 @@ import defaultBackground from '@/assets/defaultBackground.webp'
 import { DEFAULT_CONTROL_BG_OPACITY, clampControlBgOpacity } from '@/utils/surfaceAppearance'
 
 const LOCAL_NAME = 'panelStorage'
-export const DEFAULT_LOGO_TEXT = 'AnGe-Panel'
+export const DEFAULT_LOGO_TEXT = '爱茉莉'
 export const DEFAULT_BG_MASK_LIGHT = 0.1
 export const DEFAULT_BG_MASK_DARK = 0.6
 export const DEFAULT_HERO_TITLE_SIZE_PX = 28
