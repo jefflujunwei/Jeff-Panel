@@ -204,6 +204,7 @@ func CreateDatabase(driver string, db *gorm.DB) error {
 		&models.ItemIconGroup{},
 		&models.ModuleConfig{},
 		&models.Notice{},
+		&models.SelfApp{},
 	)
 
 	return err
@@ -288,4 +289,27 @@ func NotFoundAndCreateExampleData(db *gorm.DB) error {
 		}
 		return tx.Create(&webpages).Error
 	})
+}
+
+// NotFoundAndCreateDefaultSelfApps 为首个管理员账号初始化默认「我的自研应用」矩阵（使用 Unscoped 检查，已删空后不会重复回填，支持旧库无损升级）
+func NotFoundAndCreateDefaultSelfApps(db *gorm.DB) error {
+	var totalAny int64
+	if err := db.Unscoped().Model(&models.SelfApp{}).Count(&totalAny).Error; err != nil {
+		return err
+	}
+	if totalAny > 0 {
+		return nil
+	}
+
+	var owner models.User
+	if err := db.Where("role=?", 1).Order("id ASC").First(&owner).Error; err != nil {
+		if err := db.Order("id ASC").First(&owner).Error; err != nil {
+			return nil
+		}
+	}
+	defaults := models.DefaultSelfApps(owner.ID)
+	if len(defaults) == 0 {
+		return nil
+	}
+	return db.Create(&defaults).Error
 }

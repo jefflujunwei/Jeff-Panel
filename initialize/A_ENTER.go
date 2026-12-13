@@ -143,6 +143,9 @@ func DatabaseConnect() error {
 	if err := database.NotFoundAndCreateExampleData(global.Db); err != nil {
 		log.Println("Example data initialization warning:", err)
 	}
+	if err := database.NotFoundAndCreateDefaultSelfApps(global.Db); err != nil {
+		log.Println("Default self-apps initialization warning:", err)
+	}
 	return nil
 }
 

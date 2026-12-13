@@ -192,4 +192,36 @@ declare namespace Panel {
         sortItems: Common.SortItemRequest[]
         itemIconGroupId: number
     }
+
+    type SelfAppDeployStage = 'online' | 'vps' | 'local' | 'mobile'
+
+    interface SelfApp extends Common.InfoBase {
+        title: string
+        subtitle?: string
+        category?: string
+        stack?: string
+        icon?: string
+        accentColor?: string
+        domainUrl?: string
+        healthUrl?: string
+        vpsEndpoint?: string
+        localPort?: string
+        localUrl?: string
+        repoUrl?: string
+        repoPrivate?: boolean
+        deployStage?: SelfAppDeployStage
+        note?: string
+        sort?: number
+        isPrivate?: boolean
+        userId?: number
+    }
+
+    interface SelfAppProbeItem {
+        id: number
+        online: boolean
+        statusCode: number
+        latencyMs: number
+        checkedAt: string
+        error?: string
+    }
 }

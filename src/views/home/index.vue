@@ -4,6 +4,7 @@ import type { DropdownOption } from 'naive-ui'
 import { NBackTop, NDropdown, NEllipsis, NModal, NSkeleton, NSpin, useDialog, useMessage } from 'naive-ui'
 import { computed, defineAsyncComponent, h, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import AppIcon from './components/AppIcon/index.vue'
+import SelfAppsStudio from './components/SelfAppsStudio/index.vue'
 import { Clock, SearchBox } from '@/components/deskModule'
 import { SvgIcon } from '@/components/common'
 import { deletes, edit, getListWithGroups, saveSortBatch } from '@/api/panel/itemIcon'
@@ -199,6 +200,10 @@ const items = ref<ItemGroup[]>([])
 const filterItems = ref<ItemGroup[]>([])
 const currentGroupType = ref<'website' | 'webpage'>(loadSavedGroupType())
 const currentSearchKeyword = ref('')
+const selfAppsMatchCount = ref(0)
+function handleSelfAppsMatchCount(count: number) {
+  selfAppsMatchCount.value = count
+}
 let loadSeq = 0
 let resizeRafId: number | null = null
 
@@ -3264,6 +3269,29 @@ onUnmounted(() => {
             </Transition>
           </div>
 
+          <!-- 我的自研应用独立工作台（与下方书签/收藏夹明确区隔） -->
+          <SelfAppsStudio
+            v-if="currentGroupType === 'website' || currentSearchKeyword.trim() !== ''"
+            :is-logged-in="isLoggedIn"
+            :is-clean-mode="isCleanMode"
+            :search-keyword="currentSearchKeyword"
+            @match-count="handleSelfAppsMatchCount"
+            @layout-change="recalcCatalogDots"
+          />
+
+          <div
+            v-if="currentGroupType === 'website' && currentSearchKeyword.trim() === '' && filterItems.length > 0"
+            class="sp-bookmarks-divider"
+            aria-hidden="true"
+          >
+            <span class="sp-bookmarks-divider-line" />
+            <span class="sp-bookmarks-divider-label">
+              <SvgIcon icon="lucide:bookmark" class="text-[12px]" />
+              {{ $t('selfApps.bookmarksDivider') }}
+            </span>
+            <span class="sp-bookmarks-divider-line" />
+          </div>
+
           <!-- 骨架加载态（按当前页签与图标样式复用实际布局结构） -->
           <div
             v-if="isLoading && filterItems.length === 0"
@@ -3335,7 +3363,7 @@ onUnmounted(() => {
           </div>
 
           <!-- 搜索无匹配 -->
-          <div v-else-if="!isLoading && filterItems.length === 0 && currentSearchKeyword.trim() !== ''" class="sp-empty-state">
+          <div v-else-if="!isLoading && filterItems.length === 0 && selfAppsMatchCount === 0 && currentSearchKeyword.trim() !== ''" class="sp-empty-state">
             <SvgIcon icon="lucide:search-x" class="text-[28px] opacity-60" />
             <span>{{ $t('panelHome.searchNoMatch', { keyword: currentSearchKeyword }) }}</span>
           </div>
@@ -4301,6 +4329,32 @@ onUnmounted(() => {
 }
 
 /* 骨架与空态 */
+.sp-bookmarks-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 26px;
+  margin-bottom: -10px;
+}
+
+.sp-bookmarks-divider-line {
+  flex: 1;
+  height: 1px;
+  background: var(--sp-border);
+  opacity: 0.7;
+}
+
+.sp-bookmarks-divider-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: var(--sp-ink-muted);
+  white-space: nowrap;
+}
+
 .sp-loading-sections :deep(.n-skeleton) {
   --n-color-start: var(--sp-icon-skeleton-bg) !important;
   --n-color-end: var(--sp-icon-skeleton-bg-end) !important;
