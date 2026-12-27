@@ -205,6 +205,7 @@ func CreateDatabase(driver string, db *gorm.DB) error {
 		&models.ModuleConfig{},
 		&models.Notice{},
 		&models.SelfApp{},
+		&models.CloudBrowserInstance{},
 	)
 
 	return err

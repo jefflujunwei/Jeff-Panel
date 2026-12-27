@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, h, nextTick, onMounted, ref, watch } from 'vue'
 import { VueDraggable } from 'vue-draggable-plus'
-import { NEllipsis, useDialog, useMessage } from 'naive-ui'
+import type { DropdownOption } from 'naive-ui'
+import { NDropdown, NEllipsis, useDialog, useMessage } from 'naive-ui'
 import EditSelfAppModal from './EditSelfAppModal.vue'
 import { SvgIcon } from '@/components/common'
 import { deleteSelfApps, getSelfAppList, probeSelfApps, saveSelfAppSort } from '@/api/panel/selfApp'
+import { useCloudBrowserStore } from '@/store'
 import { isSafeNavigationUrl } from '@/utils/cmn'
 import { t } from '@/locales'
 
@@ -21,6 +23,12 @@ const emit = defineEmits<{
 
 const ms = useMessage()
 const dialog = useDialog()
+const cloudBrowserStore = useCloudBrowserStore()
+
+const cardMenuShow = ref(false)
+const cardMenuX = ref(0)
+const cardMenuY = ref(0)
+const cardMenuApp = ref<Panel.SelfApp | null>(null)
 
 const COLLAPSE_STORAGE_KEY = 'sp_home_self_apps_collapsed_v1'
 type FilterStage = 'all' | 'online' | 'local'
@@ -153,6 +161,164 @@ function openExternal(rawUrl?: string) {
     return
   }
   window.open(s, '_blank', 'noopener,noreferrer')
+}
+
+interface SelfAppMenuLink {
+  label: string
+  url: string
+}
+
+function getSelfAppOpenableLinks(app?: Panel.SelfApp | null): SelfAppMenuLink[] {
+  if (!app)
+    return []
+  const list: SelfAppMenuLink[] = []
+  const seen = new Set<string>()
+  const push = (label: string, raw?: string) => {
+    const s = (raw || '').trim()
+    if (!s || !isSafeNavigationUrl(s) || seen.has(s))
+      return
+    seen.add(s)
+    list.push({ label, url: s })
+  }
+  push(t('selfApps.badgeHttps'), app.domainUrl)
+  push('GitHub', app.repoUrl)
+  push(t('selfApps.badgeLocal'), app.localUrl)
+  return list
+}
+
+async function openSelfAppInCloudBrowser(rawUrl?: string, instanceId?: number) {
+  const s = (rawUrl || '').trim()
+  if (!s)
+    return
+  if (!isSafeNavigationUrl(s)) {
+    ms.warning(t('common.unsafeUrlBlocked'))
+    return
+  }
+  const outcome = await cloudBrowserStore.launch(s, instanceId)
+  if (outcome.ok) {
+    if (outcome.reused)
+      ms.success(t('cloudBrowser.singleTabReusedToast'))
+  }
+  else if (outcome.message) {
+    ms.error(outcome.message)
+  }
+}
+
+function handleCardContextMenu(e: MouseEvent, app: Panel.SelfApp) {
+  if (!props.isLoggedIn)
+    return
+  const links = getSelfAppOpenableLinks(app)
+  if (links.length === 0 && !props.isLoggedIn)
+    return
+  e.preventDefault()
+  e.stopPropagation()
+  cardMenuApp.value = app
+  cardMenuShow.value = false
+  nextTick().then(() => {
+    cardMenuX.value = e.clientX
+    cardMenuY.value = e.clientY
+    cardMenuShow.value = true
+  })
+}
+
+const cardMenuOptions = computed<DropdownOption[]>(() => {
+  const app = cardMenuApp.value
+  if (!app)
+    return []
+  const options: DropdownOption[] = []
+  const links = getSelfAppOpenableLinks(app)
+  const renderLabel = (label: string, iconName: string, danger = false) =>
+    h('div', { class: 'flex items-center gap-2', style: danger ? { color: 'var(--sp-crimson)' } : undefined }, [
+      h(SvgIcon, { icon: iconName, style: 'font-size: 14px; opacity: 0.85; flex-shrink: 0;' }),
+      h('span', null, label),
+    ])
+
+  if (links.length > 0) {
+    options.push({
+      key: 'open-local',
+      label: () => renderLabel(t('cloudBrowser.openInLocalBrowser'), 'lucide:external-link'),
+    })
+  }
+
+  if (props.isLoggedIn && cloudBrowserStore.hasInstances && links.length > 0) {
+    const cbInstances = cloudBrowserStore.instances
+    if (links.length === 1 && cbInstances.length === 1) {
+      options.push({
+        key: `cloud:${cbInstances[0].id}:0`,
+        label: () => renderLabel(t('cloudBrowser.openInCloudBrowser'), 'lucide:cloud'),
+      })
+    }
+    else if (links.length === 1) {
+      options.push({
+        key: 'cloud-root',
+        label: () => renderLabel(t('cloudBrowser.openInCloudBrowser'), 'lucide:cloud'),
+        children: cbInstances.map(inst => ({
+          key: `cloud:${inst.id}:0`,
+          label: () => renderLabel(inst.regionTag ? `${inst.name} (${inst.regionTag})` : inst.name, 'lucide:globe'),
+        })),
+      })
+    }
+    else if (cbInstances.length === 1) {
+      options.push({
+        key: 'cloud-root',
+        label: () => renderLabel(t('cloudBrowser.openInCloudBrowser'), 'lucide:cloud'),
+        children: links.map((lk, idx) => ({
+          key: `cloud:${cbInstances[0].id}:${idx}`,
+          label: () => renderLabel(`${lk.label}: ${extractHost(lk.url)}`, 'lucide:cloud'),
+        })),
+      })
+    }
+    else {
+      options.push({
+        key: 'cloud-root',
+        label: () => renderLabel(t('cloudBrowser.openInCloudBrowser'), 'lucide:cloud'),
+        children: links.map((lk, idx) => ({
+          key: `cloud-link:${idx}`,
+          label: () => renderLabel(`${lk.label}: ${extractHost(lk.url)}`, 'lucide:link'),
+          children: cbInstances.map(inst => ({
+            key: `cloud:${inst.id}:${idx}`,
+            label: () => renderLabel(inst.regionTag ? `${inst.name} (${inst.regionTag})` : inst.name, 'lucide:globe'),
+          })),
+        })),
+      })
+    }
+  }
+
+  if (props.isLoggedIn) {
+    if (options.length > 0)
+      options.push({ type: 'divider', key: 'div-edit' })
+    options.push(
+      { key: 'edit', label: () => renderLabel(t('common.edit'), 'lucide:pencil') },
+      { key: 'delete', label: () => renderLabel(t('common.delete'), 'lucide:trash-2', true) },
+    )
+  }
+  return options
+})
+
+function handleCardMenuSelect(key: string | number) {
+  cardMenuShow.value = false
+  const app = cardMenuApp.value
+  if (!app)
+    return
+  const keyStr = String(key)
+  if (keyStr === 'open-local') {
+    openExternal(getPrimaryUrl(app))
+    return
+  }
+  if (keyStr.startsWith('cloud:')) {
+    const parts = keyStr.split(':')
+    const instId = Number(parts[1]) || undefined
+    const linkIdx = Number(parts[2] ?? 0)
+    const links = getSelfAppOpenableLinks(app)
+    const target = links[linkIdx] || links[0]
+    if (target?.url)
+      void openSelfAppInCloudBrowser(target.url, instId)
+    return
+  }
+  if (keyStr === 'edit')
+    handleOpenEdit(app)
+  else if (keyStr === 'delete')
+    handleDelete(app)
 }
 
 function getStatusBadge(app: Panel.SelfApp): {
@@ -481,6 +647,7 @@ onMounted(() => {
           }"
           :style="{ '--app-accent': app.accentColor || '#0E8B67' }"
           @click="openExternal(getPrimaryUrl(app))"
+          @contextmenu="handleCardContextMenu($event, app)"
         >
           <!-- 顶部行：图标 + 名称 + 状态徽章 + 编辑操作 -->
           <div class="sp-selfapp-card-top">
@@ -520,6 +687,15 @@ onMounted(() => {
               </span>
 
               <div v-if="isLoggedIn" class="sp-selfapp-card-actions" @click.stop>
+                <button
+                  v-if="cloudBrowserStore.hasInstances && getPrimaryUrl(app)"
+                  type="button"
+                  class="sp-selfapp-mini-btn"
+                  :title="$t('cloudBrowser.openInCloudBrowser')"
+                  @click="openSelfAppInCloudBrowser(getPrimaryUrl(app))"
+                >
+                  <SvgIcon icon="lucide:cloud" class="text-[12px]" />
+                </button>
                 <button
                   type="button"
                   class="sp-selfapp-mini-btn"
@@ -606,6 +782,18 @@ onMounted(() => {
       v-model:visible="editModalShow"
       :app-info="editingApp"
       @saved="handleSaved"
+    />
+
+    <!-- 自研应用卡片右键菜单（含云浏览器打开） -->
+    <NDropdown
+      placement="bottom-start"
+      trigger="manual"
+      :x="cardMenuX"
+      :y="cardMenuY"
+      :options="cardMenuOptions"
+      :show="cardMenuShow"
+      :on-clickoutside="() => { cardMenuShow = false }"
+      @select="handleCardMenuSelect"
     />
   </section>
 </template>

@@ -117,9 +117,13 @@ function http<T = any>(
     lang: resolveEffectiveLanguage(appStore.language),
   }
 
-  return method === 'GET'
-    ? request.get(url, { params, headers: mergedHeaders, signal, onDownloadProgress }).then(successHandler, failHandler)
-    : request.post(url, params, { headers: mergedHeaders, signal, onDownloadProgress }).then(successHandler, failHandler)
+  if (method === 'GET')
+    return request.get(url, { params, headers: mergedHeaders, signal, onDownloadProgress }).then(successHandler, failHandler)
+  if (method === 'PUT')
+    return request.put(url, params, { headers: mergedHeaders, signal, onDownloadProgress }).then(successHandler, failHandler)
+  if (method === 'DELETE')
+    return request.delete(url, { params, headers: mergedHeaders, signal, onDownloadProgress }).then(successHandler, failHandler)
+  return request.post(url, params, { headers: mergedHeaders, signal, onDownloadProgress }).then(successHandler, failHandler)
 }
 
 export function get<T = any>(
@@ -139,6 +143,36 @@ export function get<T = any>(
 
 export function post<T = any>(
   { url, data, method = 'POST', headers, onDownloadProgress, signal, beforeRequest, afterRequest }: HttpOption,
+): Promise<Response<T>> {
+  return http<T>({
+    url,
+    method,
+    data,
+    headers,
+    onDownloadProgress,
+    signal,
+    beforeRequest,
+    afterRequest,
+  })
+}
+
+export function put<T = any>(
+  { url, data, method = 'PUT', headers, onDownloadProgress, signal, beforeRequest, afterRequest }: HttpOption,
+): Promise<Response<T>> {
+  return http<T>({
+    url,
+    method,
+    data,
+    headers,
+    onDownloadProgress,
+    signal,
+    beforeRequest,
+    afterRequest,
+  })
+}
+
+export function del<T = any>(
+  { url, data, method = 'DELETE', headers, onDownloadProgress, signal, beforeRequest, afterRequest }: HttpOption,
 ): Promise<Response<T>> {
   return http<T>({
     url,

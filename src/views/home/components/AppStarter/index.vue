@@ -2,7 +2,7 @@
 import { useDialog, useMessage } from 'naive-ui'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { logout } from '@/api'
-import { useAppStore, useAuthStore, usePanelState, useUserStore } from '@/store'
+import { useAppStore, useAuthStore, useCloudBrowserStore, usePanelState, useUserStore } from '@/store'
 import { AppLoader, RoundCardModal, SvgIcon } from '@/components/common'
 import { t } from '@/locales'
 
@@ -25,6 +25,7 @@ const authStore = useAuthStore()
 const userStore = useUserStore()
 const appStore = useAppStore()
 const panelState = usePanelState()
+const cloudBrowserStore = useCloudBrowserStore()
 const ms = useMessage()
 const dialog = useDialog()
 const activeComponent = ref('ThemeLanguage')
@@ -80,6 +81,12 @@ const adminApps = computed<AppItem[]>(() => {
     return []
   return [
     {
+      name: t('cloudBrowser.appName'),
+      componentName: 'CloudBrowserManage',
+      icon: 'lucide:cloud',
+      adminOnly: true,
+    },
+    {
       name: t('adminSettingUsers.appName'),
       componentName: 'Users',
       icon: 'lucide:users',
@@ -129,6 +136,7 @@ async function logoutApi() {
     userStore.resetUserInfo()
     authStore.removeToken()
     panelState.removeState()
+    cloudBrowserStore.reset()
     appStore.removeToken()
     ms.success(t('settingUserInfo.logoutSuccess'))
     location.reload()

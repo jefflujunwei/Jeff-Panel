@@ -69,6 +69,7 @@ const asyncComponentMap: Record<string, Component> = {
   BrowserExtension: createAsyncApp(() => import('@/components/apps/BrowserExtension/index.vue')),
   ImportExport: createAsyncApp(() => import('@/components/apps/ImportExport/index.vue')),
   Users: createAsyncApp(() => import('@/components/apps/Users/index.vue')),
+  CloudBrowserManage: createAsyncApp(() => import('@/components/apps/CloudBrowserManage/index.vue')),
   About: createAsyncApp(() => import('@/components/apps/About/index.vue')),
 }
 

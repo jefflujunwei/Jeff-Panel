@@ -6,6 +6,7 @@ type ApiPanel struct {
 	UsersApi      UsersApi
 	ItemIconGroup ItemIconGroup
 	SelfApp       SelfApp
+	ChromeApi     ChromeApi
 	IgoutuIcon    IgoutuIcon
 	IconifyIcon   IconifyIcon
 	SiteIcon      SiteIcon

@@ -4,6 +4,7 @@ import type { DropdownOption } from 'naive-ui'
 import { NBackTop, NDropdown, NEllipsis, NModal, NSkeleton, NSpin, useDialog, useMessage } from 'naive-ui'
 import { computed, defineAsyncComponent, h, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import AppIcon from './components/AppIcon/index.vue'
+import CloudBrowserPopover from './components/CloudBrowserPopover/index.vue'
 import SelfAppsStudio from './components/SelfAppsStudio/index.vue'
 import { Clock, SearchBox } from '@/components/deskModule'
 import { SvgIcon } from '@/components/common'
@@ -13,7 +14,7 @@ import { copyToClipboard, isImeComposing, isSafeNavigationUrl, resetMobileViewpo
 import { renderLanguageOptionIcon } from '@/utils/choiceIcons'
 import { languageOptions } from '@/utils/defaultData'
 import type { Language } from '@/store/modules/app/helper'
-import { useAppStore, useAuthStore, usePanelState } from '@/store'
+import { useAppStore, useAuthStore, useCloudBrowserStore, usePanelState } from '@/store'
 import { resolveBackgroundImageSrc } from '@/store/modules/panel/helper'
 import { PanelPanelConfigStyleEnum } from '@/enums'
 import { VisitMode } from '@/enums/auth'
@@ -32,6 +33,7 @@ const dialog = useDialog()
 const panelState = usePanelState()
 const authStore = useAuthStore()
 const appStore = useAppStore()
+const cloudBrowserStore = useCloudBrowserStore()
 
 const scrollContainerRef = ref<HTMLElement | undefined>(undefined)
 const topbarStickyRef = ref<HTMLElement | null>(null)
@@ -1306,6 +1308,19 @@ interface ResolvedItemLink {
   url: string
 }
 
+function normalizeDedupUrl(raw: string): string {
+  const s = (raw || '').trim()
+  if (!s)
+    return ''
+  try {
+    const u = new URL(s)
+    return `${u.protocol.toLowerCase()}//${u.host.toLowerCase()}${u.pathname}${u.search}${u.hash}`
+  }
+  catch {
+    return s
+  }
+}
+
 function getItemLinks(item?: Panel.ItemInfo | null): ResolvedItemLink[] {
   if (!item)
     return []
@@ -1323,25 +1338,48 @@ function getItemLinks(item?: Panel.ItemInfo | null): ResolvedItemLink[] {
   }
 
   const list: ResolvedItemLink[] = []
-  const mainUrl = (item.url || '').trim()
-  const mainUrlTitle = (item.urlTitle || '').trim()
-  if (mainUrl) {
+  const seen = new Set<string>()
+  const pushUnique = (label: string, url: string) => {
+    const norm = normalizeDedupUrl(url)
+    if (!norm || seen.has(norm))
+      return
+    seen.add(norm)
     list.push({
-      key: 'link:0',
-      label: mainUrlTitle || t('panelHome.defaultLink'),
-      url: mainUrl,
+      key: `link:${list.length}`,
+      label,
+      url,
     })
   }
 
+  const mainUrl = (item.url || '').trim()
+  const mainUrlTitle = (item.urlTitle || '').trim()
+  if (mainUrl)
+    pushUnique(mainUrlTitle || t('panelHome.defaultLink'), mainUrl)
+
   extras.forEach((lk, idx) => {
-    list.push({
-      key: `link:${list.length}`,
-      label: lk.title || t('panelHome.linkIndex', { index: idx + 2 }),
-      url: lk.url,
-    })
+    pushUnique(lk.title || t('panelHome.linkIndex', { index: idx + 2 }), lk.url)
   })
 
   return list
+}
+
+async function openUrlInCloudBrowser(url: string, instanceId?: number) {
+  const target = (url || '').trim()
+  if (!target)
+    return
+  if (!isSafeNavigationUrl(target)) {
+    ms.error(t('common.unsafeUrlBlocked'))
+    return
+  }
+  cancelPendingSortableDrag()
+  const outcome = await cloudBrowserStore.launch(target, instanceId)
+  if (outcome.ok) {
+    if (outcome.reused)
+      ms.success(t('cloudBrowser.singleTabReusedToast'))
+  }
+  else if (outcome.message) {
+    ms.error(outcome.message)
+  }
 }
 
 function handleWindowIframeLoad() {
@@ -1483,6 +1521,19 @@ function handleRightMenuSelect(key: string | number) {
     return
 
   const keyStr = String(key)
+  if (keyStr.startsWith('cloud:')) {
+    const parts = keyStr.split(':')
+    const instPart = parts[1]
+    const linkIdx = Number(parts[2] ?? 0)
+    const links = getItemLinks(selected)
+    const matched = links[linkIdx] || links[0]
+    if (matched?.url) {
+      const instanceId = instPart && instPart !== 'default' ? Number(instPart) : undefined
+      void openUrlInCloudBrowser(matched.url, instanceId)
+    }
+    return
+  }
+
   if (keyStr.startsWith('link:')) {
     const matched = getItemLinks(selected).find(lk => lk.key === keyStr)
     if (matched?.url) {
@@ -1929,32 +1980,54 @@ const dropdownMenuOptions = computed<DropdownOption[]>(() => {
       ],
     )
 
-  const renderLinkOption = (link: ResolvedItemLink) =>
-    h(
-      'div',
-      {
-        class: 'sp-menu-link-row',
-        title: link.url,
-      },
-      [
-        h(SvgIcon, { icon: 'lucide:external-link', style: 'font-size: 15px; opacity: 0.8; flex-shrink: 0;' }),
-        h('span', { class: 'sp-menu-link-text' }, link.label),
+  const renderLinkOption = (link: ResolvedItemLink) => {
+    const rowChildren = [
+      h(SvgIcon, { icon: 'lucide:external-link', style: 'font-size: 15px; opacity: 0.8; flex-shrink: 0;' }),
+      h('span', { class: 'sp-menu-link-text' }, link.label),
+    ]
+    if (isLoggedIn.value && cloudBrowserStore.hasInstances) {
+      rowChildren.push(
         h(
           'button',
           {
             type: 'button',
             class: 'sp-menu-copy-btn',
-            title: t('panelHome.copyLinkTitle', { url: link.url }),
+            title: t('cloudBrowser.openInCloudBrowser'),
             onClick: (e: MouseEvent) => {
               e.stopPropagation()
-              copyUrlToClipboard(link.url)
               dropdownShow.value = false
+              void openUrlInCloudBrowser(link.url)
             },
           },
-          [h(SvgIcon, { icon: 'lucide:copy', style: 'font-size: 14px;' })],
+          [h(SvgIcon, { icon: 'lucide:cloud', style: 'font-size: 14px;' })],
         ),
-      ],
+      )
+    }
+    rowChildren.push(
+      h(
+        'button',
+        {
+          type: 'button',
+          class: 'sp-menu-copy-btn',
+          title: t('panelHome.copyLinkTitle', { url: link.url }),
+          onClick: (e: MouseEvent) => {
+            e.stopPropagation()
+            copyUrlToClipboard(link.url)
+            dropdownShow.value = false
+          },
+        },
+        [h(SvgIcon, { icon: 'lucide:copy', style: 'font-size: 14px;' })],
+      ),
     )
+    return h(
+      'div',
+      {
+        class: 'sp-menu-link-row',
+        title: link.url,
+      },
+      rowChildren,
+    )
+  }
 
   const links = getItemLinks(selected)
   for (const link of links) {
@@ -1963,6 +2036,56 @@ const dropdownMenuOptions = computed<DropdownOption[]>(() => {
       key: link.key,
       props: { class: 'sp-menu-link-option' },
     })
+  }
+
+  if (isLoggedIn.value && cloudBrowserStore.hasInstances && links.length > 0) {
+    const cbInstances = cloudBrowserStore.instances
+    const renderInstanceLabel = (inst: CloudBrowser.RuntimeInstance) =>
+      h('div', { class: 'flex items-center gap-2' }, [
+        h(SvgIcon, { icon: 'lucide:globe', style: 'font-size: 14px; opacity: 0.8; flex-shrink: 0;' }),
+        h('span', null, inst.regionTag ? `${inst.name} (${inst.regionTag})` : inst.name),
+      ])
+
+    if (links.length === 1 && cbInstances.length === 1) {
+      options.push({
+        label: () => renderIconLabel(t('cloudBrowser.openInCloudBrowser'), 'lucide:cloud'),
+        key: `cloud:${cbInstances[0].id}:0`,
+      })
+    }
+    else if (links.length === 1 && cbInstances.length > 1) {
+      options.push({
+        label: () => renderIconLabel(t('cloudBrowser.openInCloudBrowser'), 'lucide:cloud'),
+        key: 'cloud-root',
+        children: cbInstances.map(inst => ({
+          key: `cloud:${inst.id}:0`,
+          label: () => renderInstanceLabel(inst),
+        })),
+      })
+    }
+    else if (links.length > 1 && cbInstances.length === 1) {
+      options.push({
+        label: () => renderIconLabel(t('cloudBrowser.openInCloudBrowser'), 'lucide:cloud'),
+        key: 'cloud-root',
+        children: links.map((lk, idx) => ({
+          key: `cloud:${cbInstances[0].id}:${idx}`,
+          label: () => renderIconLabel(lk.label, 'lucide:cloud'),
+        })),
+      })
+    }
+    else {
+      options.push({
+        label: () => renderIconLabel(t('cloudBrowser.openInCloudBrowser'), 'lucide:cloud'),
+        key: 'cloud-root',
+        children: links.map((lk, idx) => ({
+          key: `cloud-link:${idx}`,
+          label: () => renderIconLabel(lk.label, 'lucide:link'),
+          children: cbInstances.map(inst => ({
+            key: `cloud:${inst.id}:${idx}`,
+            label: () => renderInstanceLabel(inst),
+          })),
+        })),
+      })
+    }
   }
 
   if (isLoggedIn.value) {
@@ -2625,6 +2748,17 @@ function getGroupSectionStyle(_group: unknown, groupIndex: number) {
   return { marginTop }
 }
 
+watch(
+  isLoggedIn,
+  (loggedIn) => {
+    if (loggedIn)
+      void cloudBrowserStore.refreshInstances()
+    else
+      cloudBrowserStore.reset()
+  },
+  { immediate: true },
+)
+
 watch(settingModalShow, (val) => {
   if (val)
     appStarterMounted.value = true
@@ -3048,6 +3182,8 @@ onUnmounted(() => {
                   </button>
                 </NDropdown>
 
+                <CloudBrowserPopover v-if="isLoggedIn" />
+
                 <button
                   v-if="isLoggedIn"
                   type="button"
@@ -3333,6 +3469,8 @@ onUnmounted(() => {
                       </svg>
                     </button>
                   </NDropdown>
+
+                  <CloudBrowserPopover v-if="isLoggedIn" :compact="true" />
 
                   <button
                     v-if="isLoggedIn"
