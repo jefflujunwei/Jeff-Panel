@@ -247,15 +247,22 @@ async function waitForAppUsable(baseUrl, timeoutMs = 45000) {
   throw new Error(`App at ${baseUrl} did not reach usable state within ${timeoutMs}ms (last error: ${lastErr})`);
 }
 
-async function waitForCdpReady(cdpPort, timeoutMs = 15000) {
+async function waitForCdpReady(cdpPort, timeoutMs = 15000, preferUrlPrefix = '') {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     try {
       const res = await fetch(`http://127.0.0.1:${cdpPort}/json/list`, { signal: AbortSignal.timeout(2000) });
       if (res.ok) {
         const targets = await res.json();
-        const page = targets.find((t) => t.type === 'page' && t.webSocketDebuggerUrl);
-        if (page) return page;
+        const pages = targets.filter((t) => t.type === 'page' && t.webSocketDebuggerUrl);
+        if (pages.length > 0) {
+          if (preferUrlPrefix) {
+            const matched = pages.find((t) => String(t.url || '').startsWith(preferUrlPrefix));
+            if (matched) return matched;
+          }
+          const blank = pages.find((t) => t.url === 'about:blank');
+          return blank || pages[0];
+        }
       }
     } catch {
       // retry
@@ -337,7 +344,7 @@ class CdpClient {
 }
 
 async function openCdp(manifest) {
-  const page = await waitForCdpReady(manifest.cdpPort, 8000);
+  const page = await waitForCdpReady(manifest.cdpPort, 8000, manifest.baseUrl);
   const cdp = new CdpClient(page.webSocketDebuggerUrl);
   await cdp.connect();
   await cdp.send('Page.enable');
@@ -467,6 +474,7 @@ echo "REMOTE_REV=$REV"
       `--remote-debugging-port=${cdpPort}`,
       `--user-data-dir=${browserProfileDir}`,
       '--window-size=1440,900',
+      '--disable-extensions',
       '--no-first-run',
       '--no-default-browser-check',
       '--disable-gpu',
@@ -754,7 +762,10 @@ async function handleBrowser(sub, flags) {
         ${FIND_ELEMENT_HELPER}
         const el = __findTarget(${JSON.stringify(opts)});
         if (!el) return null;
-        el.scrollIntoView({ block: 'center', inline: 'center' });
+        const r0 = el.getBoundingClientRect();
+        if (r0.top < 0 || r0.bottom > window.innerHeight || r0.left < 0 || r0.right > window.innerWidth) {
+          el.scrollIntoView({ block: 'center', inline: 'center' });
+        }
         const r = el.getBoundingClientRect();
         return { x: r.left + r.width / 2, y: r.top + r.height / 2, tag: el.tagName, text: (el.innerText || el.getAttribute('aria-label') || el.getAttribute('title') || '').trim().slice(0, 80) };
       })()`);

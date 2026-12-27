@@ -38,6 +38,7 @@ const topbarStickyRef = ref<HTMLElement | null>(null)
 const isTopbarStuck = ref(false)
 const tabScrollTopMap: Record<'website' | 'webpage', number> = { website: 0, webpage: 0 }
 let pendingRestoreScrollTop: number | null = null
+let recentTabRestore: { groupType: 'website' | 'webpage'; targetTop: number; expiresAt: number } | null = null
 let scrollRafId: number | null = null
 const mainContentRef = ref<HTMLElement | null>(null)
 const groupRefs = ref<Record<number, HTMLElement | null>>({})
@@ -1033,10 +1034,29 @@ function handleScrollStageScroll() {
     return
   scrollRafId = window.requestAnimationFrame(() => {
     scrollRafId = null
-    if (scrollContainerRef.value)
+    if (scrollContainerRef.value && !isLoading.value && pendingRestoreScrollTop === null)
       tabScrollTopMap[currentGroupType.value] = scrollContainerRef.value.scrollTop
     syncTopbarStickyState()
   })
+}
+
+function handleSelfAppsLayoutChange() {
+  const container = scrollContainerRef.value
+  if (
+    container
+    && recentTabRestore
+    && recentTabRestore.groupType === currentGroupType.value
+    && Date.now() <= recentTabRestore.expiresAt
+  ) {
+    const maxTop = Math.max(0, container.scrollHeight - container.clientHeight)
+    const clamped = Math.max(0, Math.min(recentTabRestore.targetTop, maxTop))
+    if (Math.abs(container.scrollTop - clamped) > 2) {
+      container.scrollTop = clamped
+      tabScrollTopMap[currentGroupType.value] = container.scrollTop
+      syncTopbarStickyState()
+    }
+  }
+  recalcCatalogDots()
 }
 
 function openMobileSearch() {
@@ -1353,19 +1373,23 @@ async function getList(): Promise<boolean> {
       saveSkeletonLayoutHint(reqType, items.value)
       groupRefs.value = {}
       refreshFilteredView()
+      isLoading.value = false
       nextTick(() => {
         if (pendingRestoreScrollTop !== null && scrollContainerRef.value) {
           const targetTop = pendingRestoreScrollTop
-          pendingRestoreScrollTop = null
           window.requestAnimationFrame(() => {
-            const container = scrollContainerRef.value
-            if (!container)
-              return
-            const maxTop = Math.max(0, container.scrollHeight - container.clientHeight)
-            container.scrollTop = Math.max(0, Math.min(targetTop, maxTop))
-            tabScrollTopMap[reqType] = container.scrollTop
-            syncTopbarStickyState()
-            recalcCatalogDots()
+            window.requestAnimationFrame(() => {
+              const container = scrollContainerRef.value
+              pendingRestoreScrollTop = null
+              if (!container || currentGroupType.value !== reqType)
+                return
+              const maxTop = Math.max(0, container.scrollHeight - container.clientHeight)
+              container.scrollTop = Math.max(0, Math.min(targetTop, maxTop))
+              tabScrollTopMap[reqType] = container.scrollTop
+              recentTabRestore = { groupType: reqType, targetTop, expiresAt: Date.now() + 800 }
+              syncTopbarStickyState()
+              recalcCatalogDots()
+            })
           })
         }
         else {
@@ -2510,9 +2534,14 @@ function handleAddItem(itemIconGroupId?: number) {
 function handleSwitchGroupType(groupType: 'website' | 'webpage') {
   if (currentGroupType.value === groupType)
     return
+  if (scrollRafId !== null) {
+    window.cancelAnimationFrame(scrollRafId)
+    scrollRafId = null
+  }
   if (scrollContainerRef.value)
     tabScrollTopMap[currentGroupType.value] = scrollContainerRef.value.scrollTop
   pendingRestoreScrollTop = tabScrollTopMap[groupType] ?? 0
+  recentTabRestore = null
   clearPendingGroupTitleClick()
   clearPendingItemClick()
   if (editingGroupId.value !== null)
@@ -3363,7 +3392,7 @@ onUnmounted(() => {
             :is-clean-mode="isCleanMode"
             :search-keyword="currentSearchKeyword"
             @match-count="handleSelfAppsMatchCount"
-            @layout-change="recalcCatalogDots"
+            @layout-change="handleSelfAppsLayoutChange"
           />
 
           <div
