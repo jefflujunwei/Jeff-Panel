@@ -56,3 +56,7 @@ service/web/
 /database/
 uploads/*
 !uploads/.gitkeep
+
+# verification harness runtime manifests & proof artifacts
+.verify-runs/
+.verify-artifacts/
