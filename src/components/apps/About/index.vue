@@ -25,7 +25,7 @@ const authStore = useAuthStore()
 const panelState = usePanelState()
 const displaySlogan = computed(() => panelState.panelConfig.slogan?.trim() || t('login.subtitle'))
 
-const versionName = ref('2.31')
+const versionName = ref('2.32')
 const runtimeEnv = ref('')
 const osRelease = ref('')
 const archLabel = ref('')
