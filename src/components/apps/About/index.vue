@@ -4,7 +4,7 @@ import { NButton, NModal, useMessage } from 'naive-ui'
 import { useI18n } from 'vue-i18n'
 import type { UpdateCheckResult } from '@/api/system/about'
 import { applyUpdate, checkUpdate, get as getAboutInfo } from '@/api/system/about'
-import { useAuthStore } from '@/store'
+import { useAuthStore, usePanelState } from '@/store'
 import { BrandLogo } from '@/components/common'
 import { BRAND } from '@/config/brand'
 import srcGithub from '@/assets/about_image/github.png'
@@ -22,6 +22,8 @@ interface ParsedNoteLine {
 const { t } = useI18n()
 const ms = useMessage()
 const authStore = useAuthStore()
+const panelState = usePanelState()
+const displaySlogan = computed(() => panelState.panelConfig.slogan?.trim() || t('login.subtitle'))
 
 const versionName = ref('2.31')
 const runtimeEnv = ref('')
@@ -284,6 +286,9 @@ onUnmounted(() => {
       <h2 class="sp-about-name">
         {{ $t('common.appName') }}
       </h2>
+      <p class="sp-about-slogan">
+        {{ displaySlogan }}
+      </p>
       <div class="flex items-center gap-2 mt-1">
         <a
           :href="BRAND.releasesUrl"
@@ -476,6 +481,14 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   align-items: center;
+}
+
+.sp-about-slogan {
+  margin: 4px 0 6px;
+  max-width: 420px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--sp-ink-secondary);
 }
 
 .sp-about-logo-frame {

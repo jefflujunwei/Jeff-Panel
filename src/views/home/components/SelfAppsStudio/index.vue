@@ -622,7 +622,8 @@ onMounted(() => {
     rgba(14, 139, 103, 0.065) 0%,
     var(--sp-icon-surface-bg) 42%
   );
-  backdrop-filter: var(--sp-icon-surface-blur);
+  backdrop-filter: var(--sp-control-blur);
+  -webkit-backdrop-filter: var(--sp-control-blur);
   box-shadow: 0 6px 24px rgba(15, 23, 42, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.45);
   transition: border-color var(--sp-dur-fast) var(--sp-ease),
               box-shadow var(--sp-dur-fast) var(--sp-ease),

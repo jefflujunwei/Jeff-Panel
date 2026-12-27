@@ -86,7 +86,7 @@ const loginInputThemeOverrides = computed<NonNullable<InputProps['themeOverrides
       color: '#111318',
       colorFocus: '#0d0f14',
       textColor: '#f4f4f5',
-      placeholderColor: '#636977',
+      placeholderColor: '#7b8394',
       caretColor: '#34d399',
       border: '1px solid rgba(255, 255, 255, 0.085)',
       borderHover: '1px solid rgba(255, 255, 255, 0.17)',
@@ -142,6 +142,10 @@ const effectiveBackgroundCss = computed(() =>
 
 const hasWallpaper = computed(() =>
   panelState.panelConfig.cleanCanvasMode !== true && effectiveBackgroundSrc.value !== '',
+)
+
+const displaySlogan = computed(() =>
+  panelState.panelConfig.slogan?.trim() || t('login.subtitle'),
 )
 
 const currentThemeLabel = computed(() => {
@@ -430,7 +434,7 @@ onMounted(() => {
           {{ $t('common.appName') }}
         </h1>
         <p class="sp-login-subtitle">
-          {{ $t('login.subtitle') }}
+          {{ displaySlogan }}
         </p>
       </div>
 
@@ -664,8 +668,8 @@ onMounted(() => {
   --sp-login-input-error-bg: #282018;
   --sp-login-input-error-ring: inset 0 1px 2px rgba(0, 0, 0, 0.42), 0 0 0 3px rgba(251, 146, 60, 0.26);
   --sp-login-input-text: #f4f4f5;
-  --sp-login-input-placeholder: #5c6270;
-  --sp-login-input-icon: #71717a;
+  --sp-login-input-placeholder: #7b8394;
+  --sp-login-input-icon: #8b94a5;
   --sp-login-pill-bg: rgba(255, 255, 255, 0.045);
   --sp-login-pill-bg-hover: rgba(255, 255, 255, 0.085);
   --sp-login-pill-border: rgba(255, 255, 255, 0.09);
@@ -775,8 +779,8 @@ onMounted(() => {
   border: 1px solid var(--sp-login-card-border);
   background-color: var(--sp-login-card-bg);
   box-shadow: none;
-  backdrop-filter: blur(22px) saturate(135%);
-  -webkit-backdrop-filter: blur(22px) saturate(135%);
+  backdrop-filter: var(--sp-glass-blur-strong, blur(18px) saturate(135%));
+  -webkit-backdrop-filter: var(--sp-glass-blur-strong, blur(18px) saturate(135%));
   box-sizing: border-box;
   transition:
     border-radius var(--sp-dur-fast) var(--sp-ease),

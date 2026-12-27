@@ -13,15 +13,20 @@ import {
   transparencyToOpacity,
 } from '@/utils/surfaceAppearance'
 import {
+  DEFAULT_GLOBAL_BLUR_PX,
   DEFAULT_HERO_DATE_SIZE_PX,
   DEFAULT_HERO_TIME_SIZE_PX,
   DEFAULT_HERO_TITLE_SIZE_PX,
+  GLOBAL_BLUR_MAX_PX,
+  GLOBAL_BLUR_MIN_PX,
   HERO_DATE_SIZE_MAX_PX,
   HERO_DATE_SIZE_MIN_PX,
   HERO_TIME_SIZE_MAX_PX,
   HERO_TIME_SIZE_MIN_PX,
   HERO_TITLE_SIZE_MAX_PX,
   HERO_TITLE_SIZE_MIN_PX,
+  SLOGAN_MAX_LEN,
+  clampGlobalBlurPx,
   resolveBackgroundImageSrc,
   sanitizeHeroCssColor,
 } from '@/store/modules/panel/helper'
@@ -76,6 +81,36 @@ function handleUpdateGlobalRadiusPx(val: number | number[] | null) {
   if (typeof num !== 'number' || !Number.isFinite(num))
     return
   panelState.panelConfig.globalRadiusPx = Math.max(0, Math.min(30, Math.round(num)))
+}
+
+const currentGlobalBlurPx = computed(() =>
+  clampGlobalBlurPx(panelState.panelConfig.globalBlurPx, DEFAULT_GLOBAL_BLUR_PX),
+)
+
+const effectiveBlurLabel = computed(() => {
+  if (panelState.panelConfig.globalBlurEnabled === false || currentGlobalBlurPx.value === 0)
+    return t('apps.baseSettings.blurOffLabel')
+  return `${currentGlobalBlurPx.value}px`
+})
+
+const globalBlurPresets = computed(() => [
+  { label: t('apps.baseSettings.blurPreset0'), value: 0 },
+  { label: t('apps.baseSettings.blurPreset6'), value: 6 },
+  { label: t('apps.baseSettings.blurPreset12'), value: 12 },
+  { label: t('apps.baseSettings.blurPreset20'), value: 20 },
+  { label: t('apps.baseSettings.blurPreset32'), value: 32 },
+])
+
+function handleUpdateGlobalBlurPx(val: number | number[] | null) {
+  const num = Array.isArray(val) ? val[0] : val
+  if (typeof num !== 'number' || !Number.isFinite(num))
+    return
+  panelState.panelConfig.globalBlurPx = clampGlobalBlurPx(num, DEFAULT_GLOBAL_BLUR_PX)
+}
+
+function handleSelectGlobalBlurPreset(px: number) {
+  panelState.panelConfig.globalBlurEnabled = px > 0
+  panelState.panelConfig.globalBlurPx = clampGlobalBlurPx(px, DEFAULT_GLOBAL_BLUR_PX)
 }
 
 const currentBackgroundBlur = computed(() => {
@@ -435,6 +470,15 @@ watch(
   },
 )
 
+// 从「0px」重新开启全局毛玻璃化开关时，自动恢复默认 12px
+watch(
+  () => panelState.panelConfig.globalBlurEnabled,
+  (enabled, prev) => {
+    if (enabled === true && prev === false && (!panelState.panelConfig.globalBlurPx || panelState.panelConfig.globalBlurPx <= 0))
+      panelState.panelConfig.globalBlurPx = DEFAULT_GLOBAL_BLUR_PX
+  },
+)
+
 watch(
   () => panelState.panelConfig,
   () => {
@@ -520,6 +564,71 @@ onBeforeUnmount(() => {
                   || (preset.value > 0 && panelState.panelConfig.globalRadiusEnabled !== false && panelState.panelConfig.globalRadiusPx === preset.value),
               }"
               @click="handleSelectRadiusPreset(preset.value)"
+            >
+              {{ preset.label }}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 全局毛玻璃化统一配置 -->
+      <div class="sp-radius-panel">
+        <div class="sp-setting-row !border-0 !py-0">
+          <div class="sp-row-meta">
+            <div class="sp-row-label flex items-center gap-2">
+              <span>{{ $t('apps.baseSettings.globalBlurEnabled') }}</span>
+              <span class="sp-value-chip font-mono-tabular">{{ effectiveBlurLabel }}</span>
+            </div>
+            <div class="sp-row-hint">
+              {{ $t('apps.baseSettings.globalBlurHint') }}
+            </div>
+          </div>
+          <NSwitch v-model:value="panelState.panelConfig.globalBlurEnabled" />
+        </div>
+
+        <div class="sp-radius-controls" :class="{ 'is-disabled': panelState.panelConfig.globalBlurEnabled === false }">
+          <div class="sp-slider-row">
+            <span class="sp-slider-label">{{ $t('apps.baseSettings.globalBlurPx') }}</span>
+            <NSlider
+              :value="currentGlobalBlurPx"
+              :min="GLOBAL_BLUR_MIN_PX"
+              :max="GLOBAL_BLUR_MAX_PX"
+              :step="1"
+              :disabled="panelState.panelConfig.globalBlurEnabled === false"
+              class="flex-1"
+              @update:value="handleUpdateGlobalBlurPx"
+            />
+            <NInputNumber
+              :value="currentGlobalBlurPx"
+              :min="GLOBAL_BLUR_MIN_PX"
+              :max="GLOBAL_BLUR_MAX_PX"
+              :step="1"
+              :precision="0"
+              :show-button="false"
+              :disabled="panelState.panelConfig.globalBlurEnabled === false"
+              size="tiny"
+              class="sp-slider-input font-mono-tabular"
+              :aria-label="$t('apps.baseSettings.globalBlurPx')"
+              @update:value="handleUpdateGlobalBlurPx"
+            >
+              <template #suffix>
+                <span class="sp-slider-unit">px</span>
+              </template>
+            </NInputNumber>
+          </div>
+
+          <div class="sp-preset-row">
+            <button
+              v-for="preset in globalBlurPresets"
+              :key="preset.value"
+              type="button"
+              class="sp-preset-btn"
+              :class="{
+                'is-active':
+                  (preset.value === 0 && (panelState.panelConfig.globalBlurEnabled === false || currentGlobalBlurPx === 0))
+                  || (preset.value > 0 && panelState.panelConfig.globalBlurEnabled !== false && currentGlobalBlurPx === preset.value),
+              }"
+              @click="handleSelectGlobalBlurPreset(preset.value)"
             >
               {{ preset.label }}
             </button>
@@ -775,6 +884,10 @@ onBeforeUnmount(() => {
           <span>{{ $t('apps.baseSettings.searchBarSearchItem') }}</span>
           <NSwitch v-model:value="panelState.panelConfig.searchBoxSearchIcon" size="small" />
         </div>
+        <div class="sp-compact-switch">
+          <span>{{ $t('apps.baseSettings.stickyTopbarEnabled') }}</span>
+          <NSwitch v-model:value="panelState.panelConfig.stickyTopbarEnabled" size="small" />
+        </div>
       </div>
 
       <div class="mt-3">
@@ -788,6 +901,23 @@ onBeforeUnmount(() => {
           :maxlength="20"
           placeholder="爱茉莉"
         />
+      </div>
+
+      <div class="mt-3">
+        <div class="sp-field-label">
+          {{ $t('apps.baseSettings.sloganLabel') }}
+        </div>
+        <NInput
+          v-model:value="panelState.panelConfig.slogan"
+          type="text"
+          clearable
+          show-count
+          :maxlength="SLOGAN_MAX_LEN"
+          :placeholder="$t('login.subtitle')"
+        />
+        <div class="sp-row-hint mt-1">
+          {{ $t('apps.baseSettings.sloganHint') }}
+        </div>
       </div>
 
       <!-- 顶栏标题、分隔线、时间与日期字号/颜色/加粗独立定义 -->

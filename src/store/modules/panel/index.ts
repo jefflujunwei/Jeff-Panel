@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { DEFAULT_BG_MASK_DARK, DEFAULT_BG_MASK_LIGHT, clampWallpaperMask, defaultState, defaultStatePanelConfig, getLocalState, normalizePanelConfig, removeLocalState, resolveBackgroundImageSrc, setLocalState } from './helper'
+import { DEFAULT_BG_MASK_DARK, DEFAULT_BG_MASK_LIGHT, DEFAULT_GLOBAL_BLUR_PX, clampGlobalBlurPx, clampWallpaperMask, defaultState, defaultStatePanelConfig, getLocalState, normalizePanelConfig, removeLocalState, resolveBackgroundImageSrc, sanitizeSlogan, setLocalState } from './helper'
 import type { PanelStateNetworkModeEnum } from '@/enums'
 import { get as getUserConfig, set as setUserConfig } from '@/api/panel/userConfig'
 import type { LoginAppearance } from '@/api'
@@ -136,8 +136,14 @@ export const usePanelState = defineStore('panel', {
         this.panelConfig.globalRadiusEnabled = appearance.globalRadiusEnabled
       if (typeof appearance.globalRadiusPx === 'number' && Number.isFinite(appearance.globalRadiusPx))
         this.panelConfig.globalRadiusPx = Math.max(0, Math.min(30, Math.round(appearance.globalRadiusPx)))
+      if (typeof appearance.globalBlurEnabled === 'boolean')
+        this.panelConfig.globalBlurEnabled = appearance.globalBlurEnabled
+      if (typeof appearance.globalBlurPx === 'number' && Number.isFinite(appearance.globalBlurPx))
+        this.panelConfig.globalBlurPx = clampGlobalBlurPx(appearance.globalBlurPx, DEFAULT_GLOBAL_BLUR_PX)
       if (typeof appearance.controlBgOpacity === 'number' && Number.isFinite(appearance.controlBgOpacity))
         this.panelConfig.controlBgOpacity = clampControlBgOpacity(appearance.controlBgOpacity, DEFAULT_CONTROL_BG_OPACITY)
+      if (typeof appearance.slogan === 'string')
+        this.panelConfig.slogan = sanitizeSlogan(appearance.slogan)
     },
 
     resetPanelConfig() {

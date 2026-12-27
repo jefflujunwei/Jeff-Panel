@@ -228,6 +228,15 @@ const textFontSize = computed(() => `${Math.max(12, Math.round(props.size * 0.31
   max-height: 100%;
   object-fit: contain;
   display: block;
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .sp-icon-img {
+    pointer-events: none;
+  }
 }
 
 .sp-icon-text {

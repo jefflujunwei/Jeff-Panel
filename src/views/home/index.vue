@@ -34,10 +34,27 @@ const authStore = useAuthStore()
 const appStore = useAppStore()
 
 const scrollContainerRef = ref<HTMLElement | undefined>(undefined)
+const topbarStickyRef = ref<HTMLElement | null>(null)
+const isTopbarStuck = ref(false)
+const tabScrollTopMap: Record<'website' | 'webpage', number> = { website: 0, webpage: 0 }
+let pendingRestoreScrollTop: number | null = null
+let scrollRafId: number | null = null
 const mainContentRef = ref<HTMLElement | null>(null)
 const groupRefs = ref<Record<number, HTMLElement | null>>({})
 const groupDotMap = ref<Record<number, number>>({})
 const isMobile = ref(typeof window !== 'undefined' ? window.innerWidth <= 640 : false)
+function detectPrimaryTouchDevice(): boolean {
+  if (typeof window === 'undefined')
+    return false
+  const coarse = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches
+  const noHoverTouch = typeof window.matchMedia === 'function'
+    && window.matchMedia('(hover: none)').matches
+    && typeof navigator !== 'undefined'
+    && (navigator.maxTouchPoints || 0) > 0
+  return coarse || noHoverTouch
+}
+const isTouchPrimary = ref(detectPrimaryTouchDevice())
+const useTouchInteraction = computed(() => isMobile.value || isTouchPrimary.value)
 const isLoading = ref(true)
 
 const editItemInfoShow = ref<boolean>(false)
@@ -571,7 +588,7 @@ function handleDocumentClickCapture(e: MouseEvent) {
 }
 
 function handleItemTouchStart(e: TouchEvent, item: Panel.ItemInfo) {
-  if (!isMobile.value || e.touches.length !== 1)
+  if (!useTouchInteraction.value || e.touches.length !== 1)
     return
   // 菜单或移动端顶栏展开层处于打开状态时，触摸外部图标仅用于关闭浮层，不启动新长按计时
   if (dropdownShow.value || shouldDismissMobileOverlayOnOutsideTarget(e.target))
@@ -992,6 +1009,34 @@ function updateIsMobile() {
     closeMobileTools()
   }
   isMobile.value = nextMobile
+  isTouchPrimary.value = detectPrimaryTouchDevice()
+}
+
+function syncTopbarStickyState() {
+  const container = scrollContainerRef.value
+  const shell = topbarStickyRef.value
+  if (!container || !shell || panelState.panelConfig.stickyTopbarEnabled === false) {
+    isTopbarStuck.value = false
+    return
+  }
+  if (container.scrollTop <= 6) {
+    isTopbarStuck.value = false
+    return
+  }
+  const cRect = container.getBoundingClientRect()
+  const sRect = shell.getBoundingClientRect()
+  isTopbarStuck.value = sRect.top <= cRect.top + 2
+}
+
+function handleScrollStageScroll() {
+  if (scrollRafId !== null)
+    return
+  scrollRafId = window.requestAnimationFrame(() => {
+    scrollRafId = null
+    if (scrollContainerRef.value)
+      tabScrollTopMap[currentGroupType.value] = scrollContainerRef.value.scrollTop
+    syncTopbarStickyState()
+  })
 }
 
 function openMobileSearch() {
@@ -1170,8 +1215,8 @@ function handleItemAnchorClick(e: MouseEvent, itemGroupIndex: number, item: Pane
     return
   }
 
-  // 未登录、移动端或键盘触发（detail === 0）直接立即打开，不等待双击判定
-  if (!isLoggedIn.value || isMobile.value || e.detail === 0) {
+  // 未登录、移动端/主触屏设备或键盘触发（detail === 0）直接立即打开，不等待双击判定
+  if (!isLoggedIn.value || useTouchInteraction.value || e.detail === 0) {
     clearPendingItemClick()
     handleItemClick(itemGroupIndex, item)
     return
@@ -1191,7 +1236,7 @@ function handleItemAnchorClick(e: MouseEvent, itemGroupIndex: number, item: Pane
 }
 
 function handleItemAnchorDblClick(e: MouseEvent, item: Panel.ItemInfo) {
-  if (!isLoggedIn.value || isMobile.value)
+  if (!isLoggedIn.value || useTouchInteraction.value)
     return
   e.preventDefault()
   e.stopPropagation()
@@ -1308,7 +1353,26 @@ async function getList(): Promise<boolean> {
       saveSkeletonLayoutHint(reqType, items.value)
       groupRefs.value = {}
       refreshFilteredView()
-      nextTick(() => recalcCatalogDots())
+      nextTick(() => {
+        if (pendingRestoreScrollTop !== null && scrollContainerRef.value) {
+          const targetTop = pendingRestoreScrollTop
+          pendingRestoreScrollTop = null
+          window.requestAnimationFrame(() => {
+            const container = scrollContainerRef.value
+            if (!container)
+              return
+            const maxTop = Math.max(0, container.scrollHeight - container.clientHeight)
+            container.scrollTop = Math.max(0, Math.min(targetTop, maxTop))
+            tabScrollTopMap[reqType] = container.scrollTop
+            syncTopbarStickyState()
+            recalcCatalogDots()
+          })
+        }
+        else {
+          syncTopbarStickyState()
+          recalcCatalogDots()
+        }
+      })
       return true
     }
     if (res.msg)
@@ -1546,8 +1610,8 @@ function handleContextMenu(e: MouseEvent, _itemGroupIndex: number, item: Panel.I
   if (isDragging.value)
     return
   e.preventDefault()
-  // 移动端统一由 420ms 触摸长按接管二级菜单，拦截 Android 500ms 系统 contextmenu 防止重开/闪烁
-  if (isMobile.value || touchLongPressTriggered || Date.now() < suppressOutsideCloseUntil)
+  // 移动端/主触屏设备统一由 420ms 触摸长按接管二级菜单，拦截系统 contextmenu 防止重开/闪烁
+  if (useTouchInteraction.value || touchLongPressTriggered || Date.now() < suppressOutsideCloseUntil)
     return
   currentRightSelectItem.value = item
   dropdownShow.value = false
@@ -2446,6 +2510,9 @@ function handleAddItem(itemIconGroupId?: number) {
 function handleSwitchGroupType(groupType: 'website' | 'webpage') {
   if (currentGroupType.value === groupType)
     return
+  if (scrollContainerRef.value)
+    tabScrollTopMap[currentGroupType.value] = scrollContainerRef.value.scrollTop
+  pendingRestoreScrollTop = tabScrollTopMap[groupType] ?? 0
   clearPendingGroupTitleClick()
   clearPendingItemClick()
   if (editingGroupId.value !== null)
@@ -2495,7 +2562,8 @@ function scrollToGroup(groupId?: number) {
   const target = groupRefs.value[groupId]
   if (!target)
     return
-  const top = Math.max(0, target.offsetTop - 24)
+  const stickyOffset = panelState.panelConfig.stickyTopbarEnabled !== false ? 76 : 24
+  const top = Math.max(0, target.offsetTop - stickyOffset)
   scrollContainerRef.value.scrollTo({ top, behavior: 'smooth' })
 }
 
@@ -2570,9 +2638,13 @@ watch(
     panelState.panelConfig.topClockTimeSizePx,
     panelState.panelConfig.topClockDateSizePx,
     panelState.panelConfig.searchBoxShow,
+    panelState.panelConfig.stickyTopbarEnabled,
   ],
   () => {
-    nextTick(() => recalcCatalogDots())
+    nextTick(() => {
+      syncTopbarStickyState()
+      recalcCatalogDots()
+    })
   },
 )
 
@@ -2629,6 +2701,10 @@ onUnmounted(() => {
     window.cancelAnimationFrame(resizeRafId)
     resizeRafId = null
   }
+  if (scrollRafId !== null) {
+    window.cancelAnimationFrame(scrollRafId)
+    scrollRafId = null
+  }
   if (dragResetTimer) {
     clearTimeout(dragResetTimer)
     dragResetTimer = null
@@ -2662,6 +2738,7 @@ onUnmounted(() => {
       ref="scrollContainerRef"
       class="sp-scroll-stage"
       :class="panelState.panelConfig.rightScrollBarShow === false ? 'hide-native-scrollbar' : 'show-native-scrollbar'"
+      @scroll.passive="handleScrollStageScroll"
     >
       <div
         class="sp-main-container"
@@ -2736,15 +2813,24 @@ onUnmounted(() => {
 
         <!-- 内容区 -->
         <main id="sp-main-content" ref="mainContentRef" tabindex="-1" class="sp-content-wrap">
-          <!-- 单行统一顶栏：左对齐页签 | 居中搜索（PC） | 右对齐横向主题与设置（移动端含可向左展开覆盖页签的搜索图标） -->
+          <!-- 单行统一顶栏吸顶壳：滚动后全宽拉通高透磨砂吸顶 -->
           <div
-            class="sp-topbar"
+            ref="topbarStickyRef"
+            class="sp-topbar-sticky-shell"
             :class="{
-              'is-mobile': isMobile,
-              'is-mobile-search-open': isMobile && mobileSearchExpanded,
-              'is-mobile-tools-open': isMobile && mobileToolsExpanded,
+              'is-sticky-enabled': panelState.panelConfig.stickyTopbarEnabled !== false,
+              'is-stuck': panelState.panelConfig.stickyTopbarEnabled !== false && isTopbarStuck,
             }"
           >
+            <!-- 单行统一顶栏：左对齐页签 | 居中搜索（PC） | 右对齐横向主题与设置（移动端含可向左展开覆盖页签的搜索图标） -->
+            <div
+              class="sp-topbar"
+              :class="{
+                'is-mobile': isMobile,
+                'is-mobile-search-open': isMobile && mobileSearchExpanded,
+                'is-mobile-tools-open': isMobile && mobileToolsExpanded,
+              }"
+            >
             <!-- 左：网站导航 / 网页收藏 -->
             <div class="sp-topbar-left">
               <div class="sp-mode-switcher" role="tablist" :aria-label="$t('panelHome.navCategoryAria')">
@@ -3267,6 +3353,7 @@ onUnmounted(() => {
                 </div>
               </div>
             </Transition>
+            </div>
           </div>
 
           <!-- 我的自研应用独立工作台（与下方书签/收藏夹明确区隔） -->
@@ -3580,10 +3667,10 @@ onUnmounted(() => {
                           @touchcancel="handleItemTouchEnd"
                         >
                           <a
-                            :href="getSafeItemHref(resolveItemActiveUrl(item))"
-                            :tabindex="getSafeItemHref(resolveItemActiveUrl(item)) ? undefined : 0"
-                            :target="item.openMethod === 2 ? '_blank' : undefined"
-                            :rel="item.openMethod === 2 ? 'noopener noreferrer' : undefined"
+                            :href="useTouchInteraction ? undefined : getSafeItemHref(resolveItemActiveUrl(item))"
+                            :tabindex="(!useTouchInteraction && getSafeItemHref(resolveItemActiveUrl(item))) ? undefined : 0"
+                            :target="(!useTouchInteraction && item.openMethod === 2) ? '_blank' : undefined"
+                            :rel="(!useTouchInteraction && item.openMethod === 2) ? 'noopener noreferrer' : undefined"
                             draggable="false"
                             class="sp-webpage-link"
                             @click="(e) => handleItemAnchorClick(e, itemGroupIndex, item)"
@@ -3684,10 +3771,10 @@ onUnmounted(() => {
                           <a
                             v-for="item in itemGroup.items"
                             :key="item.id"
-                            :href="getSafeItemHref(resolveItemActiveUrl(item))"
-                            :tabindex="getSafeItemHref(resolveItemActiveUrl(item)) ? undefined : 0"
-                            :target="item.openMethod === 2 ? '_blank' : undefined"
-                            :rel="item.openMethod === 2 ? 'noopener noreferrer' : undefined"
+                            :href="useTouchInteraction ? undefined : getSafeItemHref(resolveItemActiveUrl(item))"
+                            :tabindex="(!useTouchInteraction && getSafeItemHref(resolveItemActiveUrl(item))) ? undefined : 0"
+                            :target="(!useTouchInteraction && item.openMethod === 2) ? '_blank' : undefined"
+                            :rel="(!useTouchInteraction && item.openMethod === 2) ? 'noopener noreferrer' : undefined"
                             draggable="false"
                             :aria-label="item.title"
                             class="sp-item-focus-target sp-item-anchor"
@@ -3756,10 +3843,10 @@ onUnmounted(() => {
                           <a
                             v-for="item in itemGroup.items"
                             :key="item.id"
-                            :href="getSafeItemHref(resolveItemActiveUrl(item))"
-                            :tabindex="getSafeItemHref(resolveItemActiveUrl(item)) ? undefined : 0"
-                            :target="item.openMethod === 2 ? '_blank' : undefined"
-                            :rel="item.openMethod === 2 ? 'noopener noreferrer' : undefined"
+                            :href="useTouchInteraction ? undefined : getSafeItemHref(resolveItemActiveUrl(item))"
+                            :tabindex="(!useTouchInteraction && getSafeItemHref(resolveItemActiveUrl(item))) ? undefined : 0"
+                            :target="(!useTouchInteraction && item.openMethod === 2) ? '_blank' : undefined"
+                            :rel="(!useTouchInteraction && item.openMethod === 2) ? 'noopener noreferrer' : undefined"
                             draggable="false"
                             :aria-label="item.title"
                             class="sp-item-focus-target sp-item-anchor"
@@ -4113,6 +4200,41 @@ onUnmounted(() => {
 
 .sp-home.is-wallpaper-canvas .sp-brand-sep {
   background-color: var(--sp-bg-sep);
+}
+
+/* 顶部吸顶容器：静置时不占位不遮壁纸，向下滚动吸顶时展开全宽拉通高透磨砂底衬 */
+.sp-topbar-sticky-shell {
+  position: relative;
+  z-index: 40;
+  padding: 10px 0;
+  margin: -10px 0;
+}
+
+.sp-topbar-sticky-shell.is-sticky-enabled {
+  position: sticky;
+  top: 0;
+}
+
+.sp-topbar-sticky-shell::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  background-color: var(--sp-sticky-bar-bg);
+  backdrop-filter: var(--sp-glass-blur-strong);
+  -webkit-backdrop-filter: var(--sp-glass-blur-strong);
+  border-bottom: 1px solid var(--sp-sticky-bar-border);
+  opacity: 0;
+  pointer-events: none;
+  z-index: -1;
+  transition: opacity 180ms var(--sp-ease), background-color 180ms var(--sp-ease);
+}
+
+.sp-topbar-sticky-shell.is-stuck::before {
+  opacity: 1;
 }
 
 /* 顶部单行一体化导航栏（PC：左页签 / 中搜索 / 右横向主题与设置；移动：左页签 / 右搜索图标与横向主题设置） */
@@ -4844,6 +4966,10 @@ onUnmounted(() => {
   color: inherit;
   text-decoration: none;
   cursor: pointer;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
 .sp-webpage-link:focus-visible {
@@ -4911,6 +5037,10 @@ onUnmounted(() => {
   display: block;
   color: inherit;
   text-decoration: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
 .sp-webpage-row:hover .sp-webpage-row-actions,

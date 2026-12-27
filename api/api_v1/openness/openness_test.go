@@ -74,7 +74,10 @@ func TestLoginConfigAppearanceWhitelistAndDefaults(t *testing.T) {
 		respEmpty.Data.LoginAppearance.CleanCanvasMode != false ||
 		respEmpty.Data.LoginAppearance.BackgroundBlur != 20 ||
 		respEmpty.Data.LoginAppearance.GlobalRadiusPx != 16 ||
+		respEmpty.Data.LoginAppearance.GlobalBlurEnabled != true ||
+		respEmpty.Data.LoginAppearance.GlobalBlurPx != 12 ||
 		respEmpty.Data.LoginAppearance.ControlBgOpacity != 35 ||
+		respEmpty.Data.LoginAppearance.Slogan != "" ||
 		respEmpty.Data.LoginAppearance.BackgroundMaskLight != 0.1 ||
 		respEmpty.Data.LoginAppearance.BackgroundMaskDark != 0.6 {
 		t.Fatalf("unexpected default loginAppearance: %+v", respEmpty.Data.LoginAppearance)
@@ -101,7 +104,10 @@ func TestLoginConfigAppearanceWhitelistAndDefaults(t *testing.T) {
 			"backgroundMaskDark": 0.65,
 			"globalRadiusEnabled": true,
 			"globalRadiusPx": 18,
+			"globalBlurEnabled": true,
+			"globalBlurPx": 16,
 			"controlBgOpacity": 65,
+			"slogan": "  私密极简工作台\n随手直达  ",
 			"footerHtml": "<b>secret-footer</b>",
 			"logoText": "PrivateTitle"
 		}`,
@@ -131,7 +137,10 @@ func TestLoginConfigAppearanceWhitelistAndDefaults(t *testing.T) {
 		got.BackgroundMaskDark != 0.65 ||
 		got.GlobalRadiusEnabled != true ||
 		got.GlobalRadiusPx != 18 ||
-		got.ControlBgOpacity != 65 {
+		got.GlobalBlurEnabled != true ||
+		got.GlobalBlurPx != 16 ||
+		got.ControlBgOpacity != 65 ||
+		got.Slogan != "私密极简工作台 随手直达" {
 		t.Fatalf("unexpected admin loginAppearance: %+v", got)
 	}
 	// 确认非白名单字段（如 footerHtml / logoText）未泄漏
@@ -149,7 +158,10 @@ func TestLoginConfigAppearanceWhitelistAndDefaults(t *testing.T) {
 		"backgroundMaskDark": 1.5,
 		"globalRadiusEnabled": false,
 		"globalRadiusPx": 80,
-		"controlBgOpacity": 150
+		"globalBlurEnabled": false,
+		"globalBlurPx": 99,
+		"controlBgOpacity": 150,
+		"slogan": "01234567890123456789012345678901234567890123456789012345678901234567890123456789EXTRA"
 	}`)
 	wUnsafe := httptest.NewRecorder()
 	r.ServeHTTP(wUnsafe, httptest.NewRequest(http.MethodGet, "/loginConfig", nil))
@@ -166,7 +178,7 @@ func TestLoginConfigAppearanceWhitelistAndDefaults(t *testing.T) {
 	if gotUnsafe.BackgroundImageSrc != "" {
 		t.Fatalf("expected unsafe backgroundImageSrc stripped, got %q", gotUnsafe.BackgroundImageSrc)
 	}
-	if gotUnsafe.BackgroundBlur != 40 || gotUnsafe.BackgroundMaskNumber != 0 || gotUnsafe.BackgroundMaskLight != 0 || gotUnsafe.BackgroundMaskDark != 0.9 || gotUnsafe.GlobalRadiusEnabled != false || gotUnsafe.GlobalRadiusPx != 30 || gotUnsafe.ControlBgOpacity != 100 {
+	if gotUnsafe.BackgroundBlur != 40 || gotUnsafe.BackgroundMaskNumber != 0 || gotUnsafe.BackgroundMaskLight != 0 || gotUnsafe.BackgroundMaskDark != 0.9 || gotUnsafe.GlobalRadiusEnabled != false || gotUnsafe.GlobalRadiusPx != 30 || gotUnsafe.GlobalBlurEnabled != false || gotUnsafe.GlobalBlurPx != 40 || gotUnsafe.ControlBgOpacity != 100 || len([]rune(gotUnsafe.Slogan)) != 80 {
 		t.Fatalf("expected clamped appearance values, got %+v", gotUnsafe)
 	}
 }

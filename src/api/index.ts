@@ -11,7 +11,10 @@ export interface LoginAppearance {
   backgroundMaskDark: number
   globalRadiusEnabled: boolean
   globalRadiusPx: number
+  globalBlurEnabled?: boolean
+  globalBlurPx?: number
   controlBgOpacity: number
+  slogan?: string
 }
 
 export interface LoginConfigResponse {

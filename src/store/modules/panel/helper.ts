@@ -5,6 +5,10 @@ import { DEFAULT_CONTROL_BG_OPACITY, clampControlBgOpacity } from '@/utils/surfa
 
 const LOCAL_NAME = 'panelStorage'
 export const DEFAULT_LOGO_TEXT = '爱茉莉'
+export const DEFAULT_GLOBAL_BLUR_PX = 12
+export const GLOBAL_BLUR_MIN_PX = 0
+export const GLOBAL_BLUR_MAX_PX = 40
+export const SLOGAN_MAX_LEN = 80
 export const DEFAULT_BG_MASK_LIGHT = 0.1
 export const DEFAULT_BG_MASK_DARK = 0.6
 export const DEFAULT_HERO_TITLE_SIZE_PX = 28
@@ -33,6 +37,23 @@ export function clampWallpaperMask(raw: unknown, fallback: number): number {
   if (!Number.isFinite(n))
     return fallback
   return Math.max(0, Math.min(0.9, Math.round(n * 100) / 100))
+}
+
+export function clampGlobalBlurPx(raw: unknown, fallback = DEFAULT_GLOBAL_BLUR_PX): number {
+  const n = Number(raw)
+  if (!Number.isFinite(n))
+    return fallback
+  return Math.max(GLOBAL_BLUR_MIN_PX, Math.min(GLOBAL_BLUR_MAX_PX, Math.round(n)))
+}
+
+export function sanitizeSlogan(raw?: unknown): string {
+  if (typeof raw !== 'string')
+    return ''
+  return raw
+    .replace(/[\r\n\t]+/g, ' ')
+    .replace(/\s{2,}/g, ' ')
+    .trim()
+    .slice(0, SLOGAN_MAX_LEN)
 }
 
 export function resolveThemeWallpaperMask(
@@ -64,12 +85,16 @@ export function defaultStatePanelConfig(): Panel.panelConfig {
     cleanCanvasMode: false,
     globalRadiusEnabled: true,
     globalRadiusPx: 16,
+    globalBlurEnabled: true,
+    globalBlurPx: DEFAULT_GLOBAL_BLUR_PX,
+    stickyTopbarEnabled: true,
     controlBgOpacity: DEFAULT_CONTROL_BG_OPACITY,
     iconStyle: PanelPanelConfigStyleEnum.icon,
     iconTextColor: '#ffffff',
     iconTextInfoHideDescription: false,
     iconTextIconHideTitle: false,
     logoText: DEFAULT_LOGO_TEXT,
+    slogan: '',
     logoImageSrc: '',
     topHeaderShow: true,
     topClockShow: true,
@@ -126,6 +151,12 @@ export function normalizePanelConfig(config?: Partial<Panel.panelConfig> | null)
     merged.globalRadiusEnabled = true
   const rawRadius = Number(merged.globalRadiusPx)
   merged.globalRadiusPx = Number.isFinite(rawRadius) ? Math.max(0, Math.min(30, Math.round(rawRadius))) : 16
+  if (typeof merged.globalBlurEnabled !== 'boolean')
+    merged.globalBlurEnabled = true
+  merged.globalBlurPx = clampGlobalBlurPx(config?.globalBlurPx, DEFAULT_GLOBAL_BLUR_PX)
+  if (typeof merged.stickyTopbarEnabled !== 'boolean')
+    merged.stickyTopbarEnabled = true
+  merged.slogan = sanitizeSlogan(config?.slogan)
   if (typeof merged.cleanCanvasMode !== 'boolean')
     merged.cleanCanvasMode = false
   if (typeof merged.topHeaderShow !== 'boolean')

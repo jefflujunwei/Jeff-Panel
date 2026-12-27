@@ -135,12 +135,16 @@ declare namespace Panel {
         cleanCanvasMode?: boolean
         globalRadiusEnabled?: boolean
         globalRadiusPx?: number
+        globalBlurEnabled?: boolean
+        globalBlurPx?: number
+        stickyTopbarEnabled?: boolean
         controlBgOpacity?: number
         iconStyle?: PanelPanelConfigStyleEnum
         iconTextColor?: string
         iconTextInfoHideDescription?: boolean
         iconTextIconHideTitle?: boolean
         logoText?: string
+        slogan?: string
         logoImageSrc?: string
         topHeaderShow?: boolean
         topClockShow?: boolean

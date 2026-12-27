@@ -44,6 +44,11 @@ export interface ComputedSurfaceCssVars {
   '--sp-control-bg': string
   '--sp-control-bg-hover': string
   '--sp-control-blur': string
+  '--sp-glass-blur': string
+  '--sp-glass-blur-strong': string
+  '--sp-sticky-bar-bg': string
+  '--sp-sticky-bar-border': string
+  '--sp-modal-surface-bg': string
   '--sp-control-border': string
   '--sp-control-ink': string
   '--sp-control-ink-secondary': string
@@ -95,8 +100,14 @@ export function computeControlSurfaceCssVars(
   isDark: boolean,
   isCleanCanvas: boolean,
   isDarkBackground = isDark,
+  globalBlurEnabled = true,
+  globalBlurPx = 12,
 ): ComputedSurfaceCssVars {
   const opacity = clampControlBgOpacity(opacityPercent)
+  const rawBlurPx = Number(globalBlurPx)
+  const effectiveBlurPx = globalBlurEnabled === false
+    ? 0
+    : (Number.isFinite(rawBlurPx) ? Math.max(0, Math.min(40, Math.round(rawBlurPx))) : 12)
   // 纯净画布模式无背景图，低不透明度叠在纯色画布上会导致前景与背景难以区分；
   // 非全透档位在纯净画布下平滑映射到 78%–100% 实感表面，保留全透 (0) 选项与顺滑可调性
   const effectiveOpacity = (isCleanCanvas && opacity > 0)
@@ -110,8 +121,23 @@ export function computeControlSurfaceCssVars(
   const bgHover = (isCleanCanvas && isDark)
     ? `rgba(42, 52, 68, ${formatAlpha(hoverEffectiveOpacity / 100)})`
     : controlBgRgba(isDark, hoverEffectiveOpacity)
-  // 纯净画布模式为纯色背景，开启 backdrop-filter 无视觉增益却消耗大量 GPU 合成层；仅壁纸态半透明时启用模糊
-  const blur = (!isCleanCanvas && opacity > 0 && opacity < 100) ? 'blur(12px)' : 'none'
+  // 壁纸模式下即便背景全透（opacity === 0）也保留毛玻璃；关闭全局毛玻璃或设为 0px 时全站一键移除模糊
+  const blur = (!isCleanCanvas && effectiveBlurPx > 0 && opacity < 100) ? `blur(${effectiveBlurPx}px)` : 'none'
+  const glassBlur = effectiveBlurPx > 0 ? `blur(${effectiveBlurPx}px)` : 'none'
+  const strongBlurPx = Math.min(40, Math.max(effectiveBlurPx, Math.round(effectiveBlurPx * 1.45)))
+  const glassBlurStrong = effectiveBlurPx > 0 ? `blur(${strongBlurPx}px) saturate(135%)` : 'none'
+
+  const stickyBarBg = isCleanCanvas
+    ? (isDark ? 'rgba(12, 16, 24, 0.86)' : 'rgba(226, 232, 240, 0.86)')
+    : (effectiveBlurPx > 0
+        ? (isDark ? 'rgba(16, 21, 30, 0.44)' : 'rgba(255, 255, 255, 0.46)')
+        : (isDark ? 'rgba(16, 21, 30, 0.84)' : 'rgba(255, 255, 255, 0.84)'))
+  const stickyBarBorder = isDark
+    ? 'rgba(255, 255, 255, 0.12)'
+    : 'rgba(15, 23, 42, 0.10)'
+  const modalSurfaceBg = effectiveBlurPx > 0
+    ? (isDark ? 'rgba(27, 34, 46, 0.88)' : 'rgba(255, 255, 255, 0.90)')
+    : (isDark ? '#1E2530' : '#FFFFFF')
 
   // 高透明（低不透明度）时以底层画布明暗决定前景色；中高不透明度下浅色配深字、深色(#1E2530)配浅字
   const useLightSurfaceText = effectiveOpacity < 35
@@ -119,8 +145,8 @@ export function computeControlSurfaceCssVars(
     : !isDark
 
   const ink = useLightSurfaceText ? '#111827' : '#F3F6FA'
-  const inkSecondary = useLightSurfaceText ? '#4B5563' : 'rgba(243, 246, 250, 0.76)'
-  const inkMuted = useLightSurfaceText ? '#6B7280' : 'rgba(243, 246, 250, 0.62)'
+  const inkSecondary = useLightSurfaceText ? '#4B5563' : 'rgba(243, 246, 250, 0.78)'
+  const inkMuted = useLightSurfaceText ? '#6B7280' : 'rgba(243, 246, 250, 0.74)'
   const border = useLightSurfaceText
     ? (isCleanCanvas ? '#D5DCE6' : 'rgba(15, 23, 42, 0.14)')
     : 'rgba(255, 255, 255, 0.18)'
@@ -212,6 +238,11 @@ export function computeControlSurfaceCssVars(
     '--sp-control-bg': bg,
     '--sp-control-bg-hover': bgHover,
     '--sp-control-blur': blur,
+    '--sp-glass-blur': glassBlur,
+    '--sp-glass-blur-strong': glassBlurStrong,
+    '--sp-sticky-bar-bg': stickyBarBg,
+    '--sp-sticky-bar-border': stickyBarBorder,
+    '--sp-modal-surface-bg': modalSurfaceBg,
     '--sp-control-border': border,
     '--sp-control-ink': ink,
     '--sp-control-ink-secondary': inkSecondary,

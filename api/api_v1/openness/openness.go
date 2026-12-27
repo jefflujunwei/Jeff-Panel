@@ -27,7 +27,10 @@ type LoginAppearance struct {
 	BackgroundMaskDark   float64 `json:"backgroundMaskDark"`
 	GlobalRadiusEnabled  bool    `json:"globalRadiusEnabled"`
 	GlobalRadiusPx       int     `json:"globalRadiusPx"`
+	GlobalBlurEnabled    bool    `json:"globalBlurEnabled"`
+	GlobalBlurPx         int     `json:"globalBlurPx"`
 	ControlBgOpacity     int     `json:"controlBgOpacity"`
+	Slogan               string  `json:"slogan"`
 }
 
 func defaultLoginAppearance() LoginAppearance {
@@ -40,8 +43,41 @@ func defaultLoginAppearance() LoginAppearance {
 		BackgroundMaskDark:   0.6,
 		GlobalRadiusEnabled:  true,
 		GlobalRadiusPx:       16,
+		GlobalBlurEnabled:    true,
+		GlobalBlurPx:         12,
 		ControlBgOpacity:     35,
+		Slogan:               "",
 	}
+}
+
+func sanitizeLoginSlogan(raw string) string {
+	var b strings.Builder
+	prevSpace := false
+	runeCount := 0
+	for _, r := range strings.TrimSpace(raw) {
+		if r < 0x20 || r == 0x7f {
+			if !prevSpace && b.Len() > 0 && runeCount < 80 {
+				b.WriteRune(' ')
+				prevSpace = true
+				runeCount++
+			}
+			continue
+		}
+		if r == ' ' || r == '\t' {
+			if prevSpace {
+				continue
+			}
+			prevSpace = true
+		} else {
+			prevSpace = false
+		}
+		if runeCount >= 80 {
+			break
+		}
+		b.WriteRune(r)
+		runeCount++
+	}
+	return strings.TrimSpace(b.String())
 }
 
 func sanitizeLoginImageSrc(raw string) string {
@@ -185,6 +221,16 @@ func loadLoginAppearance() LoginAppearance {
 	}
 	appearance.GlobalRadiusPx = radius
 
+	appearance.GlobalBlurEnabled = toBool(panelMap["globalBlurEnabled"], appearance.GlobalBlurEnabled)
+
+	globalBlur := int(math.Round(toFloat64(panelMap["globalBlurPx"], float64(appearance.GlobalBlurPx))))
+	if globalBlur < 0 {
+		globalBlur = 0
+	} else if globalBlur > 40 {
+		globalBlur = 40
+	}
+	appearance.GlobalBlurPx = globalBlur
+
 	opacity := int(math.Round(toFloat64(panelMap["controlBgOpacity"], float64(appearance.ControlBgOpacity))))
 	if opacity < 0 {
 		opacity = 0
@@ -192,6 +238,10 @@ func loadLoginAppearance() LoginAppearance {
 		opacity = 100
 	}
 	appearance.ControlBgOpacity = opacity
+
+	if slogan, ok := panelMap["slogan"].(string); ok {
+		appearance.Slogan = sanitizeLoginSlogan(slogan)
+	}
 
 	return appearance
 }

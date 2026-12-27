@@ -2,7 +2,7 @@ import type { GlobalThemeOverrides } from 'naive-ui'
 import { computed, onScopeDispose, ref, watch } from 'vue'
 import { darkTheme, useOsTheme } from 'naive-ui'
 import { useAppStore, usePanelState } from '@/store'
-import { resolveBackgroundImageSrc, resolveThemeWallpaperMask } from '@/store/modules/panel/helper'
+import { DEFAULT_GLOBAL_BLUR_PX, clampGlobalBlurPx, resolveBackgroundImageSrc, resolveThemeWallpaperMask } from '@/store/modules/panel/helper'
 import { computeEffectiveBackgroundDark, sampleImageLuminance } from '@/utils/backgroundLuminance'
 import {
   DEFAULT_CONTROL_BG_OPACITY,
@@ -439,7 +439,9 @@ export function useTheme() {
     const dark = isDark.value
     const clean = panelState.panelConfig.cleanCanvasMode === true
     const opacity = clampControlBgOpacity(panelState.panelConfig.controlBgOpacity, DEFAULT_CONTROL_BG_OPACITY)
-    return computeControlSurfaceCssVars(opacity, dark, clean, isDarkBackground.value)
+    const blurEnabled = panelState.panelConfig.globalBlurEnabled !== false
+    const blurPx = clampGlobalBlurPx(panelState.panelConfig.globalBlurPx, DEFAULT_GLOBAL_BLUR_PX)
+    return computeControlSurfaceCssVars(opacity, dark, clean, isDarkBackground.value, blurEnabled, blurPx)
   })
 
   watch(
