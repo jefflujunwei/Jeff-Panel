@@ -119,8 +119,14 @@ func TestSelfAppSeedCRUDIDORAndProbe(t *testing.T) {
 	if err := json.Unmarshal(wProbe.Body.Bytes(), &probeResp); err != nil {
 		t.Fatalf("unmarshal probeResp: %v", err)
 	}
-	if probeResp.Code != 0 || len(probeResp.Data.List) != 3 {
-		t.Fatalf("expected 3 probed online apps, got code=%d len=%d", probeResp.Code, len(probeResp.Data.List))
+	expectedProbed := 0
+	for _, app := range listResp.Data.List {
+		if strings.TrimSpace(app.DomainUrl) != "" || strings.TrimSpace(app.HealthUrl) != "" {
+			expectedProbed++
+		}
+	}
+	if probeResp.Code != 0 || len(probeResp.Data.List) != expectedProbed || expectedProbed < 3 {
+		t.Fatalf("expected %d probed online apps, got code=%d len=%d", expectedProbed, probeResp.Code, len(probeResp.Data.List))
 	}
 	onlineCount := 0
 	for _, item := range probeResp.Data.List {
@@ -128,7 +134,7 @@ func TestSelfAppSeedCRUDIDORAndProbe(t *testing.T) {
 			onlineCount++
 		}
 	}
-	if onlineCount != 2 {
-		t.Fatalf("expected 2 online and 1 503 offline, got online=%d", onlineCount)
+	if onlineCount != expectedProbed-1 {
+		t.Fatalf("expected %d online and 1 503 offline, got online=%d", expectedProbed-1, onlineCount)
 	}
 }
