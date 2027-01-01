@@ -87,6 +87,7 @@ const iconPresets = [
   'lucide:clipboard-list',
   'lucide:receipt',
   'lucide:dumbbell',
+  'lucide:tv',
   'lucide:cpu',
   'lucide:globe',
   'lucide:terminal',
